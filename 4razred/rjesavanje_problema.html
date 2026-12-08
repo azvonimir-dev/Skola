@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.3. Rješavanje problema – Informatika 4. razred</title>
+    <!-- Učitavanje Tailwind CSS-a za responzivno i pregledno oblikovanje -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Standardni, čitljiv font koji savršeno podržava hrvatske dijakritičke znakove (č, ć, ž, š, đ) */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, Arial, Helvetica, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+
+        /* Animacije za kartice i povratne informacije */
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Prilagodba gumbova za dodir i klik */
+        .btn-interactive {
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        .btn-interactive:active {
+            transform: scale(0.97);
+        }
+
+        /* Stilovi za polja u interaktivnim mrežama */
+        .grid-cell-binary {
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+        .grid-cell-binary:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 md:p-8 flex flex-col items-center">
+
+    <!-- Glavni spremnik aplikacije -->
+    <div class="w-full max-w-4xl bg-white/95 backdrop-blur-sm rounded-3xl shadow-xl border-4 border-sky-200 overflow-hidden flex flex-col">
+        
+        <!-- Zaglavlje aplikacije -->
+        <header class="bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 text-white p-4 sm:p-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <span class="inline-block bg-amber-400 text-slate-900 font-bold text-xs sm:text-sm px-3 py-1 rounded-full mb-1 shadow-sm">
+                        INFORMATIKA • 4. RAZRED OŠ
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                        3.3. Rješavanje problema 🧩
+                    </h1>
+                </div>
+
+                <!-- Gumb za otvaranje podsjetnika (4 faze po Georgeu Polya) -->
+                <button onclick="togglePolyaModal()" class="btn-interactive bg-amber-300 hover:bg-amber-400 text-slate-900 font-bold py-2.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 text-sm sm:text-base border-2 border-amber-500">
+                    <span>💡</span>
+                    <span>4 koraka rješavanja (Podsjetnik)</span>
+                </button>
+            </div>
+
+            <!-- Traka napretka i bodovi (prikazuje se tijekom igre) -->
+            <div id="status-bar" class="hidden mt-5 pt-4 border-t border-white/25">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base font-semibold mb-2">
+                    <div class="flex items-center gap-2">
+                        <span id="level-badge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-emerald-400 text-slate-900">
+                            Razina 1: Lakši zadaci
+                        </span>
+                        <span id="question-counter" class="bg-white/20 px-3 py-1 rounded-full">
+                            Zadatak 1 / 15
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="bg-amber-400 text-slate-900 px-3 py-1 rounded-full font-bold shadow-sm">
+                            ⭐ Bodovi: <span id="score-display">0</span>
+                        </span>
+                    </div>
+                </div>
+                <!-- Vizualna traka napretka -->
+                <div class="w-full bg-blue-900/40 h-3.5 rounded-full overflow-hidden p-0.5">
+                    <div id="progress-bar" class="bg-gradient-to-r from-amber-300 to-emerald-400 h-full rounded-full transition-all duration-500" style="width: 6.66%;"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Glavni sadržaj (Početni ekran / Zadatak / Završni ekran) -->
+        <main id="app-content" class="p-5 sm:p-8 flex-grow">
+            <!-- Sadržaj se dinamički učitava putem JavaScripta -->
+        </main>
+
+        <!-- Podnožje -->
+        <footer class="bg-slate-50 border-t border-slate-200 px-6 py-3 text-center text-xs sm:text-sm text-slate-500">
+            Priprema i dobra organizacija pola su rješenja! • Inspirirano zadacima iz udžbenika te natjecanjima Dabar i Klokan.
+        </footer>
+    </div>
+
+    <!-- Modalni prozor: 4 faze rješavanja problema (George Polya) -->
+    <div id="polya-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-4 border-amber-300 animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b-2 border-slate-100 pb-4 mb-5">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-blue-700 flex items-center gap-2">
+                    <span>🧠</span> 4 faze rješavanja problema (George Polya)
+                </h2>
+                <button onclick="togglePolyaModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold w-10 h-10 rounded-full flex items-center justify-center text-lg">
+                    ✕
+                </button>
+            </div>
+
+            <p class="text-slate-700 text-base mb-5 leading-relaxed">
+                Poznati matematičari <strong>René Descartes</strong> i <strong>George Polya</strong> otkrili su da svaki veliki problem postaje lagan ako ga podijelimo na manje <strong>potprobleme</strong> i pratimo ova 4 koraka:
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+                    <div class="font-extrabold text-sky-800 text-lg mb-1">1. Razumijevanje problema</div>
+                    <p class="text-sm text-slate-700">Što je poznato u zadatku, a što je nepoznato? Što točno trebamo otkriti?</p>
+                </div>
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">
+                    <div class="font-extrabold text-emerald-800 text-lg mb-1">2. Sastavljanje plana rješavanja</div>
+                    <p class="text-sm text-slate-700">Mogu li podijeliti problem na potprobleme? Koju ću <strong>strategiju</strong> (najbrži i najlakši način) odabrati?</p>
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+                    <div class="font-extrabold text-amber-800 text-lg mb-1">3. Provođenje plana</div>
+                    <p class="text-sm text-slate-700">Pažljivo provodim svoj plan korak po korak i provjeravam svaki međukorak.</p>
+                </div>
+                <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4">
+                    <div class="font-extrabold text-purple-800 text-lg mb-1">4. Osvrt na rješenje i metodu</div>
+                    <p class="text-sm text-slate-700">Je li moje rješenje točno? Jesam li mogao/mogla riješiti zadatak još brže ili na bolji način?</p>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-xl text-sm text-slate-700 mb-6">
+                <strong>Albert Einstein je rekao:</strong> <em>„Ako imam sat vremena za rješavanje problema, 55 minuta ću potrošiti na razmišljanje o problemu, a 5 o tome kako ga riješiti.”</em>
+            </div>
+
+            <button onclick="togglePolyaModal()" class="w-full btn-interactive bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-2xl text-lg shadow-md">
+                Razumijem, natrag na zadatke! 👍
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // PODACI O ZADACIMA (15 interaktivnih zadataka u 3 razine težine)
+        // =========================================================================
+        const tasks = [
+            // --- RAZINA 1: LAKŠI ZADACI (1 - 5) ---
+            {
+                id: 1,
+                level: 1,
+                levelName: "Razina 1: Lakši zadaci",
+                type: "mcq",
+                title: "1. Rastavljanje na potprobleme 🧸",
+                question: "Tvoja je soba jako neuredna: po podu su razbacane kockice, na stolu su knjige i bojice, a odjeća je na krevetu. Kako ćeš najlakše i najbrže riješiti ovaj veliki problem?",
+                hint: "Sjeti se Renéa Descartesa! Veliki problem dijelimo na manje dijelove – potprobleme.",
+                options: [
+                    "Gledat ću u sobu i nadati se da će se sama pospremiti.",
+                    "Podijelit ću posao na 3 potproblema: prvo spremam kockice u kutiju, zatim slažem knjige na stol, a na kraju odjeću u ormar.",
+                    "Sakupljat ću jednu po jednu stvar nasumično po cijeloj sobi bez ikakvog reda.",
+                    "Sve ću zajedno nagurati ispod kreveta."
+                ],
+                correctIndex: 1,
+                explanation: "Bravo! Podjelom velikog problema (neuredna soba) na manje, jednostavne potprobleme (kockice, knjige, odjeća), posao postaje lakši, brži i pregledniji!"
+            },
+            {
+                id: 2,
+                level: 1,
+                levelName: "Razina 1: Lakši zadaci",
+                type: "mcq",
+                title: "2. Što je poznato, a što nepoznato? 🍎",
+                question: "U 1. fazi rješavanja problema pitamo se: 'Što je poznato, a što nepoznato?' Pročitaj zadatak:\n\n„Maja je u košari imala 15 jabuka. Nekoliko jabuka dala je prijatelju Luki.”\n\nŠto nedostaje u ovom zadatku da bismo mogli izračunati koliko je jabuka ostalo Maji?",
+                hint: "Znamo koliko je jabuka bilo na početku (15). Koji broj nam još treba?",
+                options: [
+                    "Koje su boje bile jabuke.",
+                    "Koliko godina ima Maja.",
+                    "Koliko je točno jabuka Maja dala Luki.",
+                    "Koji je dan u tjednu bio."
+                ],
+                correctIndex: 2,
+                explanation: "Točno! Poznato je da je Maja imala 15 jabuka, ali nepoznato je koliko je jabuka dala Luki. Bez tog podatka ne možemo izračunati ostatak."
+            },
+            {
+                id: 3,
+                level: 1,
+                levelName: "Razina 1: Lakši zadaci",
+                type: "binaryGrid",
+                title: "3. Tajna slika u tablici (0 i 1) ❤️",
+                question: "Baš kao u našem udžbeniku! Klikni na kvadratiće s brojem 1 da ih obojiš CRVENO. Kvadratići s brojem 0 trebaju ostati TAMNI (neobojeni). Koji se oblik skriva?",
+                hint: "Klikni na svaki kvadratić u kojem piše broj 1. Kad svi brojevi 1 postanu crveni, klikni 'Provjeri sliku'.",
+                // 5x5 matrica za oblik srca
+                gridData: [
+                    [0, 1, 0, 1, 0],
+                    [1, 1, 1, 1, 1],
+                    [1, 1, 1, 1, 1],
+                    [0, 1, 1, 1, 0],
+                    [0, 0, 1, 0, 0]
+                ],
+                explanation: "Izvrsno! Obojio/obojila si sva polja s brojem 1 u crveno i otkrio/otkrila skriveno SRCE! Ovo je ista tablica kao na 43. stranici udžbenika."
+            },
+            {
+                id: 4,
+                level: 1,
+                levelName: "Razina 1: Lakši zadaci",
+                type: "mcq",
+                title: "4. Najbolja strategija bojanja 🎨",
+                question: "Zamisli veliku tablicu od 100 kvadratića. U 95 kvadratića piše broj 1 (crveno), a u samo 5 kvadratića piše broj 0 (crno). Koja je najbrža strategija bojanja?",
+                hint: "Razmisli: je li brže mijenjati bojice 95 puta ili prvo obojiti sve jednom bojom?",
+                options: [
+                    "Bojati kvadratić po kvadratić i stalno mijenjati crvenu i crnu bojicu.",
+                    "Prvo sve kvadratiće obojiti crveno, a zatim samo onih 5 s nulom obojiti crno.",
+                    "Bojati samo svaki drugi red.",
+                    "Prvo obojiti svih 100 kvadratića crno, pa onda 95 crveno."
+                ],
+                correctIndex: 1,
+                explanation: "Sjajno razmišljanje! Strategija u kojoj prvo obojimo sve u crveno, a zatim samo 5 polja u crno štedi puno vremena. Takve pametne korake nazivamo strategijama!"
+            },
+            {
+                id: 5,
+                level: 1,
+                levelName: "Razina 1: Lakši zadaci",
+                type: "mcq",
+                title: "5. Prepoznavanje obrasca (Dabar stil) 🔷",
+                question: "Promotri niz simbola i otkrij pravilo po kojem se ponavljaju:\n\n☀️ 🌙 ⭐ ☀️ 🌙 ⭐ ☀️ 🌙 ❓\n\nKoji simbol dolazi na mjesto upitnika?",
+                hint: "Podijeli niz na skupine po 3 simbola (potprobleme): (☀️ 🌙 ⭐)...",
+                options: [
+                    "☀️ (Sunce)",
+                    "🌙 (Mjesec)",
+                    "⭐ (Zvijezda)",
+                    "☁️ (Oblak)"
+                ],
+                correctIndex: 2,
+                explanation: "Točno! Obrazac se ponavlja svaka tri simbola: Sunce, Mjesec, Zvijezda. Nakon Sunca i Mjeseca slijedi Zvijezda (⭐)."
+            },
+
+            // --- RAZINA 2: SREDNJI ZADACI (6 - 10) ---
+            {
+                id: 6,
+                level: 2,
+                levelName: "Razina 2: Srednji zadaci",
+                type: "order",
+                title: "6. Četiri faze Georgea Polye 📋",
+                question: "Poredaj 4 faze rješavanja problema točnim redoslijedom od 1. do 4. koraka! Klikaj na kartice redom kojim ih želiš složiti.",
+                hint: "Prvo moramo razumjeti problem, zatim smisliti plan, provesti ga i na kraju provjeriti rješenje.",
+                items: [
+                    { id: "p1", text: "Razumijevanje problema" },
+                    { id: "p2", text: "Sastavljanje plana rješavanja" },
+                    { id: "p3", text: "Provođenje plana" },
+                    { id: "p4", text: "Osvrt na rješenje i metodu rješavanja" }
+                ],
+                correctOrder: ["p1", "p2", "p3", "p4"],
+                explanation: "Odlično! Točan redoslijed po Georgeu Polya glasi: 1. Razumijevanje problema → 2. Sastavljanje plana → 3. Provođenje plana → 4. Osvrt na rješenje."
+            },
+            {
+                id: 7,
+                level: 2,
+                levelName: "Razina 2: Srednji zadaci",
+                type: "mcq",
+                title: "7. Tajna šifra detektiva 🕵️",
+                question: "Svaki simbol predstavlja jedno slovo prema ključu:\n🔑 = D   |   🎈 = A   |   🚀 = B   |   🍀 = R\n\nKoja se tajna riječ skriva iza šifre:  🔑 🎈 🚀 🎈 🍀 ?",
+                hint: "Zamijeni svaki simbol odgovarajućim slovom slijeva nadesno.",
+                options: [
+                    "DRVO",
+                    "DABAR",
+                    "BARAK",
+                    "ROBOT"
+                ],
+                correctIndex: 1,
+                explanation: "Bravo! 🔑=D, 🎈=A, 🚀=B, 🎈=A, 🍀=R daje riječ DABAR – ime poznatog međunarodnog natjecanja iz informatike!"
+            },
+            {
+                id: 8,
+                level: 2,
+                levelName: "Razina 2: Srednji zadaci",
+                type: "robotMaze",
+                title: "8. Pomozi robotu do zvjezdice 🤖",
+                question: "Robot kreće iz gornjeg lijevog kuta i gleda DESNO (➡️). Koji niz naredbi će ga dovesti točno do zvjezdice (⭐), a da ne udari u zid (🧱)?",
+                hint: "Prati korak po korak: prvo treba ići 2 koraka ravno (desno), zatim skrenuti dolje (za robota koji gleda desno, dolje je DESNO!) i ići još 2 koraka.",
+                options: [
+                    "Naprijed, Naprijed, Okreni se DESNO, Naprijed, Naprijed",
+                    "Naprijed, Naprijed, Okreni se LIJEVO, Naprijed, Naprijed",
+                    "Naprijed, Okreni se DESNO, Naprijed, Naprijed",
+                    "Naprijed, Naprijed, Naprijed, Okreni se DESNO"
+                ],
+                correctIndex: 0,
+                explanation: "Savršeno! Robot ide 2 koraka ravno do stupca sa zvjezdicom, okreće se DESNO (prema dolje) i ide još 2 koraka ravno do zvjezdice!"
+            },
+            {
+                id: 9,
+                level: 2,
+                levelName: "Razina 2: Srednji zadaci",
+                type: "mcq",
+                title: "9. Klokan vaga: Kruške i jabuke ⚖️",
+                question: "Promotri ravnotežu na vagi:\n• 1 kruška (🍐) teži jednako kao 2 jabuke (🍎🍎).\n• 1 ananas (🍍) teži jednako kao 2 kruške (🍐🍐).\n\nKoliko jabuka (🍎) teži 1 ananas (🍍)?",
+                hint: "Zamijeni svaku krušku s dvije jabuke! Ako ananas vrijedi 2 kruške, a svaka kruška 2 jabuke...",
+                options: [
+                    "2 jabuke",
+                    "3 jabuke",
+                    "4 jabuke",
+                    "6 jabuka"
+                ],
+                correctIndex: 2,
+                explanation: "Točno! 1 ananas = 2 kruške. Budući da svaka kruška teži kao 2 jabuke, dvije kruške teže 2 + 2 = 4 jabuke!"
+            },
+            {
+                id: 10,
+                level: 2,
+                levelName: "Razina 2: Srednji zadaci",
+                type: "mcq",
+                title: "10. Pronađi grešku u receptu (4. faza) 🥪",
+                question: "Luka je napisao algoritam (upute) za pravljenje sendviča, ali je napravio grešku u redoslijedu:\n1. Uzmi dvije šnite kruha.\n2. Namaži sirni namaz na kruh.\n3. Pojedi sendvič.\n4. Stavi šunku i salatu na namazani kruh.\n\nKoji je korak na krivom mjestu?",
+                hint: "U 4. fazi (Osvrt na rješenje) provjeravamo imaju li koraci smisla. Možeš li pojesti sendvič prije nego što staviš šunku?",
+                options: [
+                    "Korak 1 je na krivom mjestu.",
+                    "Korak 2 je na krivom mjestu.",
+                    "Korak 3 ('Pojedi sendvič') mora biti na samom kraju, nakon 4. koraka!",
+                    "Nema greške, sve je točno."
+                ],
+                correctIndex: 2,
+                explanation: "Bravo! Pronašao/pronašla si grešku (bug)! Sendvič se jede tek na kraju, nakon što stavimo sve sastojke."
+            },
+
+            // --- RAZINA 3: TEŽI ZADACI / DABAR & KLOKAN IZAZOVI (11 - 15) ---
+            {
+                id: 11,
+                level: 3,
+                levelName: "Razina 3: Dabar & Klokan izazovi",
+                type: "ticTacToe",
+                title: "11. Križić-kružić iz udžbenika! ❌⭕",
+                question: "Zadatak iz udžbenika (natjecanje Dabar): Igraš kao X i tvoj je red! Kružić (O) prijeti pobjedom u lijevom stupcu ili dijagonali. Klikni na slobodno polje (1, 2, 3 ili 4) koje je NAJBOLJI potez za X!",
+                hint: "Pogledaj gdje O već ima dva znaka u nizu! Jedno polje istovremeno blokira O i stvara tebi (X) priliku za pobjedu.",
+                correctCell: 2,
+                explanation: "Genijalno! Odabirom polja 2 blokiraš protivnika O da ne spoji dijagonalu (dolje-lijevo, sredina, gore-desno), a istovremeno stavljaš X u gornji red gdje već imaš jedan X!"
+            },
+            {
+                id: 12,
+                level: 3,
+                levelName: "Razina 3: Dabar & Klokan izazovi",
+                type: "order",
+                title: "12. Vuk, koza i kupus preko rijeke 🚣",
+                question: "Seljak mora čamcem prevesti vuka, kozu i kupus na drugu obalu. U čamac stane samo seljak i još JEDAN putnik. Ako ostanu sami bez seljaka, vuk će pojesti kozu, a koza će pojesti kupus! Poredaj prve 4 vožnje točnim redoslijedom:",
+                hint: "Koga seljak JEDINOG može prvog prevesti a da na obali ne nastane šteta? Kreni s kozom!",
+                items: [
+                    { id: "r1", text: "1. Seljak prevozi KOZU na drugu obalu." },
+                    { id: "r2", text: "2. Seljak se vraća sam na prvu obalu." },
+                    { id: "r3", text: "3. Seljak prevozi VUKA na drugu obalu." },
+                    { id: "r4", text: "4. Seljak vraća KOZU natrag da ne ostane sama s vukom." }
+                ],
+                correctOrder: ["r1", "r2", "r3", "r4"],
+                explanation: "Nevjerojatno! Prvo prevozi kozu, vraća se sam, prevozi vuka i vraća kozu natrag kako bi zatim prevezao kupus i na kraju opet došao po kozu!"
+            },
+            {
+                id: 13,
+                level: 3,
+                levelName: "Razina 3: Dabar & Klokan izazovi",
+                type: "mcq",
+                title: "13. Najkraći put dabra (Optimizacija) 🦫",
+                question: "Dabar se nalazi na polju (1,1). Mora pokupiti 3 drva na poljima: (1,3), (3,3) i (3,4) te stići do brane na (4,4). Dabar se kreće samo vodoravno i okomito (1 polje = 1 korak). Koliko je NAJMANJE koraka potrebno dabru?",
+                hint: "Zbroji korake po dionicama (potproblemima): od (1,1) do (1,3) su 2 koraka; od (1,3) do (3,3) su 2 koraka; od (3,3) do (3,4) je 1 korak; od (3,4) do (4,4) je 1 korak.",
+                options: [
+                    "4 koraka",
+                    "6 koraka",
+                    "8 koraka",
+                    "10 koraka"
+                ],
+                correctIndex: 1,
+                explanation: "Točno! 2 + 2 + 1 + 1 = 6 koraka! Dijeljenjem puta na manje dionice lako smo pronašli najkraći (optimalni) put."
+            },
+            {
+                id: 14,
+                level: 3,
+                levelName: "Razina 3: Dabar & Klokan izazovi",
+                type: "mcq",
+                title: "14. Klokan izazov: Rukovanje prijatelja 🤝",
+                question: "Četiri prijatelja (Ana, Borna, Cvita i Dino) susreli su se u parku i svatko se sa svakim rukovao točno JEDNOM. Koliko je ukupno bilo rukovanja?",
+                hint: "Razbij problem na potprobleme! Ana se rukuje s 3 prijatelja. Borna se već rukovao s Anom, pa se rukuje još s 2...",
+                options: [
+                    "4 rukovanja",
+                    "6 rukovanja",
+                    "8 rukovanja",
+                    "12 rukovanja"
+                ],
+                correctIndex: 1,
+                explanation: "Odlično! Ana se rukuje 3 puta, Borna još 2 puta, Cvita još 1 put, a Dino se već rukovao sa svima (0). Ukupno: 3 + 2 + 1 = 6 rukovanja!"
+            },
+            {
+                id: 15,
+                level: 3,
+                levelName: "Razina 3: Dabar & Klokan izazovi",
+                type: "finalBinary",
+                title: "15. Veliko finale: Binarna poruka pobjednika! 🏆",
+                question: "Dekodiraj završnu poruku koristeći tablicu ključa! Svaki redak od 3 znaka (0 i 1) predstavlja jedno slovo:\n\n001 = B   |   010 = R   |   100 = A   |   110 = V   |   111 = O\n\nŠto piše u ovoj poruci?\n1. red:  1  0  0\n2. red:  1  1  0\n3. red:  1  1  1",
+                hint: "Pogledaj zadnja tri slova u ključu: 100, 110 i 111!",
+                options: [
+                    "BAR",
+                    "AVO",
+                    "BRA",
+                    "DAR"
+                ],
+                correctIndex: 1,
+                explanation: "ČESTITAMO! 100 = A, 110 = V, 111 = O -> AVO (kao završetak riječi BR-AVO)! Uspješno si riješio/riješila svih 15 zadataka!"
+            }
+        ];
+
+        // =========================================================================
+        // STANJE APLIKACIJE
+        // =========================================================================
+        let currentTaskIndex = 0;
+        let score = 0;
+        let taskSolved = false;
+        let userBinaryGrid = [];
+        let userOrderSelection = [];
+        let selectedTicTacToe = null;
+        let resultsHistory = [];
+
+        const appContent = document.getElementById('app-content');
+        const statusBar = document.getElementById('status-bar');
+        const levelBadge = document.getElementById('level-badge');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressBar = document.getElementById('progress-bar');
+
+        // =========================================================================
+        // POMOĆNE FUNKCIJE ZA MODAL I NAVIGACIJU
+        // =========================================================================
+        function togglePolyaModal() {
+            const modal = document.getElementById('polya-modal');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function startQuiz() {
+            currentTaskIndex = 0;
+            score = 0;
+            resultsHistory = [];
+            statusBar.classList.remove('hidden');
+            updateScoreUI();
+            renderTask();
+        }
+
+        function updateScoreUI() {
+            scoreDisplay.textContent = score;
+        }
+
+        // =========================================================================
+        // POČETNI EKRAN
+        // =========================================================================
+        function renderStartScreen() {
+            statusBar.classList.add('hidden');
+            appContent.innerHTML = `
+                <div class="text-center max-w-2xl mx-auto py-4 animate-pop">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-sky-100 text-5xl mb-4 shadow-inner border-2 border-sky-200">
+                        🧠
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-3">
+                        Dobrodošli u svijet rješavanja problema!
+                    </h2>
+                    <p class="text-base sm:text-lg text-slate-600 mb-6 leading-relaxed">
+                        Danas ćeš naučiti kako velike i teške zadatke podijeliti na manje <strong>potprobleme</strong>, otkriti pametne <strong>strategije</strong> te riješiti <strong>15 zanimljivih izazova</strong> (uključujući zadatke s natjecanja <em>Dabar</em> i <em>Klokan</em>)!
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 text-left">
+                        <div class="bg-emerald-50 border-2 border-emerald-200 p-4 rounded-2xl">
+                            <div class="font-extrabold text-emerald-800 mb-1">🌟 1. Razina (1–5)</div>
+                            <p class="text-sm text-slate-600">Potproblemi, bojanje tablica s 0 i 1 te prepoznavanje obrazaca.</p>
+                        </div>
+                        <div class="bg-amber-50 border-2 border-amber-200 p-4 rounded-2xl">
+                            <div class="font-extrabold text-amber-800 mb-1">🚀 2. Razina (6–10)</div>
+                            <p class="text-sm text-slate-600">4 koraka Georgea Polye, tajne šifre, kretanje robota i logika.</p>
+                        </div>
+                        <div class="bg-purple-50 border-2 border-purple-200 p-4 rounded-2xl">
+                            <div class="font-extrabold text-purple-800 mb-1">🏆 3. Razina (11–15)</div>
+                            <p class="text-sm text-slate-600">Križić-kružić strategija iz udžbenika te teži Dabar i Klokan izazovi!</p>
+                        </div>
+                    </div>
+
+                    <button onclick="startQuiz()" class="btn-interactive bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-lg sm:text-xl py-4 px-10 rounded-2xl shadow-lg border-b-4 border-emerald-800">
+                        Započni izazov! ▶
+                    </button>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // PRIKAZ TRENUTNOG ZADATKA
+        // =========================================================================
+        function renderTask() {
+            taskSolved = false;
+            const task = tasks[currentTaskIndex];
+
+            // Ažuriranje trake napretka i oznake razine
+            questionCounter.textContent = `Zadatak ${currentTaskIndex + 1} / ${tasks.length}`;
+            const progressPercent = ((currentTaskIndex + 1) / tasks.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            levelBadge.textContent = task.levelName;
+            levelBadge.className = "px-3 py-1 rounded-full text-xs sm:text-sm font-bold ";
+            if (task.level === 1) levelBadge.classList.add("bg-emerald-400", "text-slate-900");
+            if (task.level === 2) levelBadge.classList.add("bg-amber-300", "text-slate-900");
+            if (task.level === 3) levelBadge.classList.add("bg-purple-300", "text-slate-900");
+
+            let interactiveHTML = "";
+
+            // Generiranje sučelja ovisno o vrsti zadatka
+            if (task.type === "mcq" || task.type === "finalBinary") {
+                interactiveHTML = renderMCQOptions(task);
+            } else if (task.type === "binaryGrid") {
+                userBinaryGrid = Array(5).fill(null).map(() => Array(5).fill(0));
+                interactiveHTML = renderBinaryGrid(task);
+            } else if (task.type === "order") {
+                userOrderSelection = [];
+                interactiveHTML = renderOrderTask(task);
+            } else if (task.type === "robotMaze") {
+                interactiveHTML = renderRobotMazeTask(task);
+            } else if (task.type === "ticTacToe") {
+                selectedTicTacToe = null;
+                interactiveHTML = renderTicTacToeTask(task);
+            }
+
+            appContent.innerHTML = `
+                <div class="animate-pop">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">
+                            ${task.title}
+                        </h2>
+                        <button onclick="showHint()" class="btn-interactive self-start sm:self-auto bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold py-2 px-4 rounded-xl text-sm border border-sky-300 flex items-center gap-1.5">
+                            <span>🔍</span> Pomoć / Savjet
+                        </button>
+                    </div>
+
+                    <!-- Tekst zadatka -->
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5 mb-5 text-base sm:text-lg text-slate-800 whitespace-pre-line leading-relaxed font-medium">
+                        ${task.question}
+                    </div>
+
+                    <!-- Skriveni okvir za savjet -->
+                    <div id="hint-box" class="hidden bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-2xl mb-5 text-amber-900 text-sm sm:text-base animate-pop">
+                        <strong>💡 Savjet za razmišljanje:</strong> ${task.hint}
+                    </div>
+
+                    <!-- Interaktivni dio zadatka -->
+                    <div id="interactive-area" class="mb-6">
+                        ${interactiveHTML}
+                    </div>
+
+                    <!-- Okvir za povratnu informaciju -->
+                    <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 mb-5 text-base animate-pop"></div>
+
+                    <!-- Gumb za sljedeći zadatak -->
+                    <div id="next-btn-container" class="hidden flex justify-end">
+                        <button onclick="nextTask()" class="btn-interactive bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3.5 px-8 rounded-2xl text-lg shadow-md flex items-center gap-2">
+                            <span>${currentTaskIndex === tasks.length - 1 ? "Završi i pogledaj rezultat 🏆" : "Sljedeći zadatak"}</span>
+                            <span>➔</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showHint() {
+            const hintBox = document.getElementById('hint-box');
+            hintBox.classList.toggle('hidden');
+        }
+
+        // =========================================================================
+        // 1. VIŠESTRUKI IZBOR (MCQ)
+        // =========================================================================
+        function renderMCQOptions(task) {
+            const letters = ["A", "B", "C", "D"];
+            return `
+                <div class="grid grid-cols-1 gap-3">
+                    ${task.options.map((opt, idx) => `
+                        <button id="mcq-btn-${idx}" onclick="checkMCQ(${idx})" class="btn-interactive text-left bg-white hover:bg-sky-50 border-2 border-slate-300 hover:border-sky-400 rounded-2xl p-4 flex items-center gap-4 shadow-xs">
+                            <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-800 font-extrabold flex items-center justify-center shrink-0">
+                                ${letters[idx]}
+                            </span>
+                            <span class="text-base sm:text-lg font-medium text-slate-800">${opt}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function checkMCQ(selectedIdx) {
+            if (taskSolved) return;
+            taskSolved = true;
+            const task = tasks[currentTaskIndex];
+            const isCorrect = selectedIdx === task.correctIndex;
+
+            // Označavanje gumba bojama
+            task.options.forEach((_, idx) => {
+                const btn = document.getElementById(`mcq-btn-${idx}`);
+                btn.disabled = true;
+                if (idx === task.correctIndex) {
+                    btn.classList.remove('bg-white', 'border-slate-300');
+                    btn.classList.add('bg-emerald-100', 'border-emerald-500', 'ring-2', 'ring-emerald-300');
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.remove('bg-white', 'border-slate-300');
+                    btn.classList.add('bg-rose-100', 'border-rose-400');
+                }
+            });
+
+            handleTaskCompletion(isCorrect, task.explanation);
+        }
+
+        // =========================================================================
+        // 2. INTERAKTIVNA BINARNA MREŽA 5x5 (Zadatak 3)
+        // =========================================================================
+        function renderBinaryGrid(task) {
+            let cellsHTML = '';
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 5; c++) {
+                    const val = task.gridData[r][c];
+                    cellsHTML += `
+                        <button id="bcell-${r}-${c}" onclick="toggleBinaryCell(${r}, ${c})"
+                            class="grid-cell-binary w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-2 border-sky-400 bg-slate-800 text-white font-extrabold text-xl flex items-center justify-center shadow-sm">
+                            ${val}
+                        </button>
+                    `;
+                }
+            }
+            return `
+                <div class="flex flex-col items-center">
+                    <div class="inline-grid grid-cols-5 gap-2 p-4 bg-sky-100 rounded-2xl border-2 border-sky-300 mb-4">
+                        ${cellsHTML}
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4">Trenutno: <strong>Tamno</strong> = neobojeno (0) | <strong>Crveno</strong> = obojeno (1)</p>
+                    <button id="check-binary-btn" onclick="checkBinaryGrid()" class="btn-interactive bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-2xl text-lg shadow-md">
+                        Provjeri sliku ✅
+                    </button>
+                </div>
+            `;
+        }
+
+        function toggleBinaryCell(r, c) {
+            if (taskSolved) return;
+            userBinaryGrid[r][c] = userBinaryGrid[r][c] === 0 ? 1 : 0;
+            const cell = document.getElementById(`bcell-${r}-${c}`);
+            if (userBinaryGrid[r][c] === 1) {
+                cell.classList.remove('bg-slate-800');
+                cell.classList.add('bg-red-500', 'border-red-700');
+            } else {
+                cell.classList.remove('bg-red-500', 'border-red-700');
+                cell.classList.add('bg-slate-800');
+            }
+        }
+
+        function checkBinaryGrid() {
+            if (taskSolved) return;
+            const task = tasks[currentTaskIndex];
+            let allMatch = true;
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 5; c++) {
+                    if (userBinaryGrid[r][c] !== task.gridData[r][c]) {
+                        allMatch = false;
+                    }
+                }
+            }
+
+            if (!allMatch) {
+                // Prijateljski poticaj da pokuša ispraviti prije konačne predaje
+                const fb = document.getElementById('feedback-box');
+                fb.className = "rounded-2xl p-4 mb-5 bg-amber-100 border-2 border-amber-400 text-amber-900 font-medium animate-pop";
+                fb.innerHTML = "🤔 Još malo! Provjeri jesi li kliknuo/kliknula na <strong>sve</strong> kvadratiće s brojem <strong>1</strong> i ostavio/ostavila sve nule (0) tamnima.";
+                fb.classList.remove('hidden');
+                return;
+            }
+
+            taskSolved = true;
+            document.getElementById('check-binary-btn').disabled = true;
+            handleTaskCompletion(true, task.explanation);
+        }
+
+        // =========================================================================
+        // 3. SLAGANJE REDOSLIJEDA (Zadaci 6 i 12)
+        // =========================================================================
+        function renderOrderTask(task) {
+            // Izmiješaj stavke za prikaz
+            const shuffled = [...task.items].sort(() => Math.random() - 0.5);
+            return `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Ponuđene kartice -->
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+                        <h3 class="font-bold text-sky-900 mb-3">1. Klikni na korake pravim redom:</h3>
+                        <div id="order-pool" class="flex flex-col gap-2.5">
+                            ${shuffled.map(item => `
+                                <button id="pool-${item.id}" onclick="selectOrderItem('${item.id}', '${item.text.replace(/'/g, "\\'")}')"
+                                    class="btn-interactive text-left bg-white hover:bg-sky-100 border-2 border-sky-300 rounded-xl p-3 font-medium text-slate-800 shadow-xs">
+                                    ${item.text}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Odabrani redoslijed -->
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-bold text-emerald-900">2. Tvoj redoslijed:</h3>
+                                <button onclick="resetOrderTask()" class="text-xs font-bold text-rose-600 hover:underline">
+                                    🔄 Kreni ispočetka
+                                </button>
+                            </div>
+                            <div id="order-selected-list" class="flex flex-col gap-2 min-h-[160px]">
+                                <p class="text-sm text-slate-400 italic">Ovdje će se pojaviti tvoji odabrani koraci...</p>
+                            </div>
+                        </div>
+
+                        <button id="check-order-btn" onclick="checkOrderTask()" class="hidden mt-4 w-full btn-interactive bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-xl shadow-md">
+                            Provjeri redoslijed ✅
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectOrderItem(id, text) {
+            if (taskSolved) return;
+            if (userOrderSelection.find(x => x.id === id)) return;
+
+            userOrderSelection.push({ id, text });
+            const poolBtn = document.getElementById(`pool-${id}`);
+            poolBtn.classList.add('opacity-40', 'pointer-events-none');
+
+            updateOrderSelectedUI();
+        }
+
+        function resetOrderTask() {
+            if (taskSolved) return;
+            const task = tasks[currentTaskIndex];
+            userOrderSelection = [];
+            task.items.forEach(item => {
+                const poolBtn = document.getElementById(`pool-${item.id}`);
+                if (poolBtn) poolBtn.classList.remove('opacity-40', 'pointer-events-none');
+            });
+            updateOrderSelectedUI();
+        }
+
+        function updateOrderSelectedUI() {
+            const listEl = document.getElementById('order-selected-list');
+            const checkBtn = document.getElementById('check-order-btn');
+            const task = tasks[currentTaskIndex];
+
+            if (userOrderSelection.length === 0) {
+                listEl.innerHTML = `<p class="text-sm text-slate-400 italic">Ovdje će se pojaviti tvoji odabrani koraci...</p>`;
+                checkBtn.classList.add('hidden');
+                return;
+            }
+
+            listEl.innerHTML = userOrderSelection.map((item, idx) => `
+                <div class="bg-white border-2 border-emerald-400 rounded-xl p-2.5 flex items-center gap-3 font-medium text-slate-800 animate-pop">
+                    <span class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                        ${idx + 1}.
+                    </span>
+                    <span class="text-sm sm:text-base">${item.text}</span>
+                </div>
+            `).join('');
+
+            if (userOrderSelection.length === task.items.length) {
+                checkBtn.classList.remove('hidden');
+            }
+        }
+
+        function checkOrderTask() {
+            if (taskSolved) return;
+            taskSolved = true;
+            const task = tasks[currentTaskIndex];
+            const isCorrect = userOrderSelection.every((item, idx) => item.id === task.correctOrder[idx]);
+            document.getElementById('check-order-btn').disabled = true;
+
+            handleTaskCompletion(isCorrect, task.explanation);
+        }
+
+        // =========================================================================
+        // 4. LABIRINT / KRETANJE ROBOTA (Zadatak 8)
+        // =========================================================================
+        function renderRobotMazeTask(task) {
+            // 4x4 vizualna mreža za kretanje robota
+            const maze = [
+                ["🤖➡️", "⬜", "⬜", "🧱"],
+                ["🧱", "🧱", "⬜", "🧱"],
+                ["⬜", "⬜", "⭐", "⬜"],
+                ["⬜", "🧱", "⬜", "⬜"]
+            ];
+
+            let gridHTML = "";
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 4; c++) {
+                    gridHTML += `
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 bg-white border-2 border-slate-300 rounded-xl flex items-center justify-center text-2xl sm:text-3xl shadow-xs">
+                            ${maze[r][c]}
+                        </div>
+                    `;
+                }
+            }
+
+            return `
+                <div class="flex flex-col md:flex-row items-center gap-6">
+                    <div class="bg-slate-200 p-3 rounded-2xl border-2 border-slate-400 shrink-0">
+                        <div class="grid grid-cols-4 gap-1.5">
+                            ${gridHTML}
+                        </div>
+                    </div>
+                    <div class="w-full">
+                        ${renderMCQOptions(task)}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 5. KRIŽIĆ-KRUŽIĆ IZ UDŽBENIKA (Zadatak 11)
+        // =========================================================================
+        function renderTicTacToeTask(task) {
+            // Točan raspored iz udžbenika sa slike 2:
+            // Red 1: X | 1 | 2
+            // Red 2: O | O | X
+            // Red 3: O | 3 | 4
+            const board = [
+                { val: "X", fixed: true },
+                { val: "1", fixed: false, num: 1 },
+                { val: "2", fixed: false, num: 2 },
+                { val: "O", fixed: true },
+                { val: "O", fixed: true },
+                { val: "X", fixed: true },
+                { val: "O", fixed: true },
+                { val: "3", fixed: false, num: 3 },
+                { val: "4", fixed: false, num: 4 }
+            ];
+
+            return `
+                <div class="flex flex-col items-center">
+                    <div class="bg-sky-600 p-3 rounded-3xl shadow-lg mb-3">
+                        <div class="grid grid-cols-3 gap-2.5">
+                            ${board.map((cell, idx) => {
+                                if (cell.fixed) {
+                                    const colorClass = cell.val === "X" ? "text-rose-600 bg-rose-50" : "text-blue-600 bg-blue-50";
+                                    return `
+                                        <div class="w-20 h-20 sm:w-24 sm:h-24 ${colorClass} rounded-2xl flex items-center justify-center text-4xl sm:text-5xl font-extrabold shadow-inner">
+                                            ${cell.val}
+                                        </div>
+                                    `;
+                                } else {
+                                    return `
+                                        <button id="ttt-cell-${cell.num}" onclick="selectTicTacToeCell(${cell.num})"
+                                            class="btn-interactive w-20 h-20 sm:w-24 sm:h-24 bg-white hover:bg-amber-100 rounded-2xl flex flex-col items-center justify-center text-slate-400 hover:text-slate-800 font-extrabold shadow-md border-2 border-transparent hover:border-amber-400">
+                                            <span class="text-2xl sm:text-3xl">${cell.num}</span>
+                                            <span class="text-xs font-normal">Klikni X</span>
+                                        </button>
+                                    `;
+                                }
+                            }).join('')}
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600">Klikni na polje <strong>1, 2, 3 ili 4</strong> na koje želiš postaviti znak <strong>X</strong>.</p>
+                </div>
+            `;
+        }
+
+        function selectTicTacToeCell(num) {
+            if (taskSolved) return;
+            taskSolved = true;
+            const task = tasks[currentTaskIndex];
+            const isCorrect = num === task.correctCell;
+
+            [1, 2, 3, 4].forEach(n => {
+                const btn = document.getElementById(`ttt-cell-${n}`);
+                btn.disabled = true;
+                if (n === task.correctCell) {
+                    btn.classList.remove('bg-white', 'text-slate-400');
+                    btn.classList.add('bg-emerald-100', 'text-emerald-700', 'border-emerald-500');
+                    btn.innerHTML = `<span class="text-4xl sm:text-5xl">X</span><span class="text-xs font-bold">Polje ${n}</span>`;
+                } else if (n === num && !isCorrect) {
+                    btn.classList.remove('bg-white', 'text-slate-400');
+                    btn.classList.add('bg-rose-100', 'text-rose-700', 'border-rose-500');
+                    btn.innerHTML = `<span class="text-4xl sm:text-5xl">X</span><span class="text-xs font-bold">Polje ${n}</span>`;
+                }
+            });
+
+            handleTaskCompletion(isCorrect, task.explanation);
+        }
+
+        // =========================================================================
+        // OBRADA REZULTATA ZADATKA I PRIKAZ POVRATNE INFORMACIJE
+        // =========================================================================
+        function handleTaskCompletion(isCorrect, explanation) {
+            const task = tasks[currentTaskIndex];
+            if (isCorrect) {
+                score += 10;
+                updateScoreUI();
+            }
+
+            resultsHistory.push({
+                title: task.title,
+                isCorrect: isCorrect
+            });
+
+            const fb = document.getElementById('feedback-box');
+            fb.classList.remove('hidden');
+
+            if (isCorrect) {
+                fb.className = "rounded-2xl p-4 sm:p-5 mb-5 bg-emerald-50 border-2 border-emerald-400 text-emerald-950 animate-pop";
+                fb.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <span class="text-3xl">🎉</span>
+                        <div>
+                            <div class="font-extrabold text-lg text-emerald-800 mb-1">Točno! (+10 bodova)</div>
+                            <p class="text-sm sm:text-base leading-relaxed">${explanation}</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                fb.className = "rounded-2xl p-4 sm:p-5 mb-5 bg-amber-50 border-2 border-amber-400 text-amber-950 animate-pop";
+                fb.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <span class="text-3xl">💡</span>
+                        <div>
+                            <div class="font-extrabold text-lg text-amber-800 mb-1">Dobar pokušaj! Pogledajmo objašnjenje:</div>
+                            <p class="text-sm sm:text-base leading-relaxed">${explanation}</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('next-btn-container').classList.remove('hidden');
+        }
+
+        function nextTask() {
+            if (currentTaskIndex < tasks.length - 1) {
+                currentTaskIndex++;
+                renderTask();
+            } else {
+                renderFinalScreen();
+            }
+        }
+
+        // =========================================================================
+        // ZAVRŠNI EKRAN S REZULTATIMA I BEDŽEM
+        // =========================================================================
+        function renderFinalScreen() {
+            statusBar.classList.add('hidden');
+            const correctCount = resultsHistory.filter(r => r.isCorrect).length;
+            const maxScore = tasks.length * 10;
+
+            let badgeTitle = "Mladi istraživač problema 🔍";
+            let badgeEmoji = "🌟";
+            let message = "Odličan početak! Svakim novim zadatkom tvoje vještine rješavanja problema postaju sve jače.";
+
+            if (correctCount >= 13) {
+                badgeTitle = "Vrhunski majstor strategija i Dabar prvak! 🏆";
+                badgeEmoji = "👑";
+                message = "Nevjerojatno! Savršeno primjenjuješ 4 koraka Georgea Polye i razmišljaš kao pravi informatičar!";
+            } else if (correctCount >= 9) {
+                badgeTitle = "Stručnjak za potprobleme i strategije 🚀";
+                badgeEmoji = "🥇";
+                message = "Sjajan rezultat! Odlično dijeliš probleme na manje dijelove i pronalaziš pametna rješenja.";
+            }
+
+            appContent.innerHTML = `
+                <div class="text-center max-w-2xl mx-auto py-3 animate-pop">
+                    <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-amber-100 text-6xl mb-4 border-4 border-amber-300 shadow-md">
+                        ${badgeEmoji}
+                    </div>
+                    <span class="inline-block bg-blue-100 text-blue-800 font-bold text-sm px-4 py-1 rounded-full mb-2">
+                        OSVOJENA TITULA
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-2">
+                        ${badgeTitle}
+                    </h2>
+                    <p class="text-slate-600 text-base sm:text-lg mb-6">
+                        ${message}
+                    </p>
+
+                    <!-- Kartica s bodovima -->
+                    <div class="bg-gradient-to-r from-sky-500 to-indigo-600 text-white rounded-3xl p-6 mb-6 shadow-lg flex flex-col sm:flex-row items-center justify-around gap-4">
+                        <div>
+                            <div class="text-sm uppercase tracking-wider opacity-85">Točni odgovori</div>
+                            <div class="text-3xl sm:text-4xl font-extrabold">${correctCount} / ${tasks.length}</div>
+                        </div>
+                        <div class="h-12 w-0.5 bg-white/25 hidden sm:block"></div>
+                        <div>
+                            <div class="text-sm uppercase tracking-wider opacity-85">Ukupno bodova</div>
+                            <div class="text-3xl sm:text-4xl font-extrabold text-amber-300">${score} / ${maxScore} ⭐</div>
+                        </div>
+                    </div>
+
+                    <!-- Pregled svih 15 zadataka -->
+                    <div class="text-left bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5 mb-6 max-h-64 overflow-y-auto">
+                        <h3 class="font-extrabold text-slate-800 mb-3">Pregled tvojih zadataka:</h3>
+                        <div class="space-y-2">
+                            ${resultsHistory.map(res => `
+                                <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200 text-sm sm:text-base">
+                                    <span class="font-medium text-slate-700">${res.title}</span>
+                                    <span class="font-bold ${res.isCorrect ? 'text-emerald-600' : 'text-amber-600'}">
+                                        ${res.isCorrect ? '✅ Točno' : '💡 Vježbano'}
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <button onclick="startQuiz()" class="btn-interactive bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-lg py-4 px-8 rounded-2xl shadow-lg border-b-4 border-emerald-800">
+                        Igraj ponovno 🔄
+                    </button>
+                </div>
+            `;
+        }
+
+        // Pokretanje aplikacije učitavanjem početnog ekrana
+        window.onload = function() {
+            renderStartScreen();
+        };
+    </script>
+</body>
+</html>
