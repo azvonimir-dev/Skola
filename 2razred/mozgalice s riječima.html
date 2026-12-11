@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mozgalice s riječima - Informatika (2. razred)</title>
+    <!-- Google Fonts: Nunito s podrškom za hrvatske znakove (latin-ext) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        kidBlue: '#3B82F6',
+                        kidYellow: '#FBBF24',
+                        kidGreen: '#10B981',
+                        kidPurple: '#8B5CF6',
+                        kidPink: '#EC4899',
+                        kidOrange: '#F97316',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #E0F2FE 0%, #FEF3C7 50%, #FCE7F3 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+        .bubble-btn {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+        }
+        .bubble-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+        }
+        .bubble-card {
+            box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s ease-out forwards;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        /* Prilagodba klizača za izbornik igara */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        input {
+            user-select: text;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col">
+
+    <!-- Gornja navigacijska traka -->
+    <header class="bg-white/95 backdrop-blur-md border-b-4 border-sky-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Naslov i ikona -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="showWelcome()">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center text-2xl text-white shadow-md">
+                    💻
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-sky-700 leading-tight">Mozgalice s riječima</h1>
+                    <p class="text-xs sm:text-sm font-bold text-slate-500">Informatika • 2. razred OŠ</p>
+                </div>
+            </div>
+
+            <!-- Brojač zvjezdica i zvuk -->
+            <div class="flex items-center gap-3">
+                <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg transition" title="Uključi/isključi zvuk">
+                    🔊
+                </button>
+                <div onclick="showDiplomaIfReady()" class="cursor-pointer bg-amber-100 border-2 border-amber-300 px-4 py-2 rounded-2xl flex items-center gap-2 shadow-sm hover:bg-amber-200 transition">
+                    <span class="text-2xl animate-pulse">⭐</span>
+                    <span class="font-black text-lg text-amber-800"><span id="scoreCount">0</span> / 10</span>
+                </div>
+                <button onclick="openDiplomaModal()" class="bubble-btn bg-gradient-to-r from-amber-400 to-orange-400 text-white font-extrabold px-4 py-2 rounded-2xl text-sm sm:text-base flex items-center gap-1.5">
+                    <span>🏆</span> <span class="hidden sm:inline">Diploma</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Traka za brzi odabir 10 igara -->
+        <div class="bg-sky-50/90 border-t border-sky-100 py-2 px-3">
+            <div id="gameNav" class="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <!-- Gumbi igara se generiraju putem JS-a -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Glavni sadržaj -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+        
+        <!-- Početni ekran dobrodošlice -->
+        <section id="welcomeScreen" class="bg-white rounded-3xl p-6 sm:p-10 bubble-card border-4 border-sky-200 text-center animate-pop">
+            <div class="text-6xl sm:text-7xl mb-4 animate-float">🤖🧩⌨️</div>
+            <h2 class="text-3xl sm:text-4xl font-black text-sky-700 mb-3">Dobro došli u svijet informatičkih mozgalica!</h2>
+            <p class="text-lg sm:text-xl text-slate-600 font-semibold max-w-2xl mx-auto mb-8">
+                Čeka te <span class="text-sky-600 font-extrabold">10 zabavnih igara</span> s riječima iz informatike. Za svaku riješenu mozgalicu osvajaš zlatnu zvjezdicu. Skupite ih sve i preuzmi svoju diplomu!
+            </p>
+
+            <!-- Pregled svih 10 igara u mreži -->
+            <div id="welcomeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-left mb-8">
+                <!-- Kartice se generiraju putem JS-a -->
+            </div>
+
+            <button onclick="startGame(0)" class="bubble-btn bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xl font-black px-8 py-4 rounded-3xl inline-flex items-center gap-3">
+                <span>Kreni na 1. mozgalicu!</span>
+                <span class="text-2xl">🚀</span>
+            </button>
+        </section>
+
+        <!-- Kontejner aktivne igre -->
+        <section id="gameContainer" class="hidden bg-white rounded-3xl p-5 sm:p-8 bubble-card border-4 border-sky-200 animate-pop">
+            <!-- Zaglavlje igre -->
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-slate-100 pb-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <span id="gameBadge" class="bg-sky-100 text-sky-700 font-black px-3.5 py-1.5 rounded-xl text-sm sm:text-base">
+                        Igra 1 / 10
+                    </span>
+                    <h2 id="gameTitle" class="text-2xl sm:text-3xl font-black text-slate-800">Naslov igre</h2>
+                    <span id="gameSolvedMark" class="hidden bg-emerald-100 text-emerald-700 font-extrabold px-3 py-1 rounded-xl text-sm">
+                        ✅ Riješeno!
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="showHint()" class="bubble-btn bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold px-4 py-2.5 rounded-2xl flex items-center gap-2 text-sm sm:text-base">
+                        <span>💡</span> Pomoć
+                    </button>
+                    <button onclick="resetCurrentGame()" class="bubble-btn bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold px-3.5 py-2.5 rounded-2xl text-sm sm:text-base" title="Pokušaj ponovno">
+                        🔄
+                    </button>
+                </div>
+            </div>
+
+            <!-- Uputa za igru -->
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 mb-6 flex items-start gap-3">
+                <span class="text-2xl">📢</span>
+                <p id="gameInstruction" class="text-base sm:text-lg font-bold text-sky-900 leading-snug"></p>
+            </div>
+
+            <!-- Područje za pomoć (skriveno dok se ne klikne Pomoć) -->
+            <div id="hintBox" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 mb-6 flex items-center justify-between gap-3 animate-pop">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">🦉</span>
+                    <p id="hintText" class="font-bold text-amber-900 text-base sm:text-lg"></p>
+                </div>
+                <button onclick="document.getElementById('hintBox').classList.add('hidden')" class="text-amber-700 font-black px-2 py-1">✖</button>
+            </div>
+
+            <!-- Dinamički sadržaj pojedine igre -->
+            <div id="gameBoard" class="min-h-[300px]"></div>
+
+            <!-- Podnožje igre: navigacija Prethodna / Sljedeća -->
+            <div class="flex items-center justify-between gap-4 border-t-2 border-slate-100 pt-6 mt-8">
+                <button id="prevGameBtn" onclick="prevGame()" class="bubble-btn bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-700 font-extrabold px-5 py-3 rounded-2xl flex items-center gap-2">
+                    <span>⬅️</span> Prethodna
+                </button>
+
+                <button onclick="showWelcome()" class="text-slate-500 hover:text-sky-600 font-extrabold text-sm sm:text-base underline">
+                    Sve igre
+                </button>
+
+                <button id="nextGameBtn" onclick="nextGame()" class="bubble-btn bg-sky-500 hover:bg-sky-600 text-white font-extrabold px-6 py-3 rounded-2xl flex items-center gap-2">
+                    <span>Sljedeća</span> <span>➡️</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal za pohvalu / poruku -->
+    <div id="feedbackModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center border-4 border-emerald-300 shadow-2xl animate-pop">
+            <div id="feedbackEmoji" class="text-6xl mb-3">🌟</div>
+            <h3 id="feedbackTitle" class="text-2xl sm:text-3xl font-black text-emerald-600 mb-2">Bravo!</h3>
+            <p id="feedbackMessage" class="text-lg font-bold text-slate-600 mb-6">Odlično si riješio/la ovu mozgalicu!</p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="closeFeedbackModal()" class="bubble-btn bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold px-5 py-3 rounded-2xl">
+                    Ostani ovdje
+                </button>
+                <button id="modalNextBtn" onclick="closeFeedbackModal(); nextGame();" class="bubble-btn bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-6 py-3 rounded-2xl">
+                    Sljedeća igra ➡️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal za završnu diplomu -->
+    <div id="diplomaModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-amber-50 to-white rounded-3xl max-w-xl w-full p-6 sm:p-8 text-center border-8 border-amber-300 shadow-2xl animate-pop relative">
+            <button onclick="closeDiplomaModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-200 hover:bg-slate-300 font-black text-slate-700">✖</button>
+            <div class="text-5xl mb-2">🏆🎓⭐</div>
+            <h3 class="text-3xl font-black text-amber-600 mb-1">DIPLOMA</h3>
+            <p class="text-sm font-extrabold uppercase tracking-wider text-amber-800 mb-4">Mali informatičar / Mala informatičarka</p>
+            
+            <div class="bg-white rounded-2xl p-4 border-2 border-amber-200 mb-4">
+                <label for="studentNameInput" class="block text-sm font-bold text-slate-500 mb-1">Upiši svoje ime i prezime:</label>
+                <input id="studentNameInput" type="text" placeholder="Npr. Ana Horvat" class="w-full text-center text-xl font-black text-sky-700 border-b-2 border-sky-300 focus:outline-none focus:border-sky-600 py-1 bg-transparent">
+            </div>
+
+            <p id="diplomaStatusText" class="text-base sm:text-lg font-bold text-slate-700 mb-4"></p>
+
+            <div id="diplomaStars" class="flex flex-wrap justify-center gap-1.5 text-2xl mb-6"></div>
+
+            <button onclick="closeDiplomaModal()" class="bubble-btn bg-amber-400 hover:bg-amber-500 text-amber-950 font-black px-8 py-3 rounded-2xl text-lg">
+                Super! Nastavi s igrom 🎉
+            </button>
+        </div>
+    </div>
+
+    <!-- Podnožje -->
+    <footer class="text-center py-4 text-slate-500 font-bold text-sm">
+        Informatika za 2. razred osnovne škole • Učimo kroz igru 💻✨
+    </footer>
+
+    <script>
+        /* ==========================================================================
+           ZVUČNI EFEKTI (Web Audio API - bez vanjskih datoteka)
+           ========================================================================== */
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type = 'sine', duration = 0.15, delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        function playSound(effect) {
+            if (effect === 'click') playTone(520, 'sine', 0.08);
+            if (effect === 'success') {
+                playTone(523.25, 'triangle', 0.12, 0);
+                playTone(659.25, 'triangle', 0.12, 0.1);
+                playTone(783.99, 'triangle', 0.25, 0.2);
+            }
+            if (effect === 'win') {
+                playTone(523.25, 'triangle', 0.12, 0);
+                playTone(659.25, 'triangle', 0.12, 0.1);
+                playTone(783.99, 'triangle', 0.12, 0.2);
+                playTone(1046.50, 'triangle', 0.35, 0.3);
+            }
+            if (effect === 'error') {
+                playTone(220, 'sawtooth', 0.15, 0);
+                playTone(180, 'sawtooth', 0.2, 0.12);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        /* ==========================================================================
+           GLOBALNO STANJE I PODACI O 10 IGARA
+           ========================================================================== */
+        const gamesMeta = [
+            {
+                id: 0,
+                icon: '🔍',
+                shortTitle: 'Osmosmjerkа',
+                title: '1. Informatička osmosmjerkа',
+                instruction: 'Pronađi svih 6 skrivenih riječi u mreži! Klikni na PRVO slovo riječi, a zatim na ZADNJE slovo riječi (riječi su vodoravno ili okomito).',
+                hint: 'Traži riječi: MIŠ (1. red), EKRAN (3. red), PISAČ (5. red), MAPA (7. red), ZVUK (1. stupac) i SLIKA (8. stupac).'
+            },
+            {
+                id: 1,
+                icon: '✏️',
+                shortTitle: 'Mala križaljka',
+                title: '2. Mala informatička križaljka',
+                instruction: 'Pročitaj opise i upiši po jedno slovo u svako bijelo polje križaljke. Kada upišeš sve riječi, klikni "Provjeri križaljku".',
+                hint: '1. Vodoravno: MIŠ, 2. Vodoravno: EKRAN, 3. Vodoravno: MAPA, 4. Vodoravno: ZVUK, 1. Okomito: PISAČ.'
+            },
+            {
+                id: 2,
+                icon: '🖼️',
+                shortTitle: 'Slikovni rebusi',
+                title: '3. Slikovni rebusi',
+                instruction: 'Odgonetni sva 3 slikovna rebusa! Pažljivo gledaj slike, slova i znakove + ili - te upiši traženu riječ.',
+                hint: '1. rebus je crtaći pribor + slova = PISAČ. 2. rebus je ono čime gledamo + slova = EKRAN. 3. rebus je životinjica = MIŠ.'
+            },
+            {
+                id: 3,
+                icon: '🔤',
+                shortTitle: 'Ispremiješana slova',
+                title: '4. Ispremiješana slova',
+                instruction: 'Slova su se pomiješala! Klikaj na šarene pločice sa slovima pravilnim redoslijedom kako bi složio/la informatičku riječ.',
+                hint: 'Prva riječ ima 10 slova i služi za pisanje (TIPKOVNICA). Druga je cijeli uređaj (RAČUNALO), a treća pušta glazbu (ZVUČNIK).'
+            },
+            {
+                id: 4,
+                icon: '🚀',
+                shortTitle: 'Složi raketu',
+                title: '5. Pogodi riječ i složi raketu',
+                instruction: 'Pogodi tajnu informatičku riječ biranjem slova na tipkovnici! Svako točno slovo otkriva dio riječi, a pogrešno gradi dijelove rakete.',
+                hint: 'Riječi koje pogađaš su: LOZINKA (tajni ključ), ROBOT (pametni stroj) i IKONA (mala sličica na ekranu).'
+            },
+            {
+                id: 5,
+                icon: '🔗',
+                shortTitle: 'Spoji parove',
+                title: '6. Spoji parove',
+                instruction: 'Klikni na pojam s lijeve strane, a zatim na njegov točan opis s desne strane kako bi ih povezao/la.',
+                hint: 'MIŠ pomiče strelicu, PISAČ ispisuje na papir, TIPKOVNICA služi za pisanje, ZVUČNIK za slušanje, a MAPA čuva datoteke.'
+            },
+            {
+                id: 6,
+                icon: '🧩',
+                shortTitle: 'Dopuni riječ',
+                title: '7. Dopuni riječ (kvačice i samoglasnici)',
+                instruction: 'Iz svake riječi ispalo je jedno važno slovo (č, ć, ž, š, đ ili samoglasnik). Klikni na točno slovo koje nedostaje!',
+                hint: 'Pazi na mekane i tvrde kvačice: RAČUNALO (Č), PISAČ (Š), ZVUČNIK (Č), MREŽA (Ž), TIPKOVNICA (O).'
+            },
+            {
+                id: 7,
+                icon: '🕵️',
+                shortTitle: 'Izbaci uljeza',
+                title: '8. Izbaci uljeza',
+                instruction: 'U svakom zadatku nalaze se 4 pojma, ali jedan ne pripada skupini! Pronađi i klikni na uljeza.',
+                hint: 'Razmisli što pripada računalu, a što je hrana, igračka ili životinja!'
+            },
+            {
+                id: 8,
+                icon: '🔐',
+                shortTitle: 'Tajna šifra',
+                title: '9. Tajna šifra (Kriptografija)',
+                instruction: 'Postani mali detektiv! Pomoću tablice tajnih znakova dešifriraj skrivene informatičke riječi.',
+                hint: 'Potraži svaki emoji u gornjoj tablici i pročitaj koje slovo piše ispod njega.'
+            },
+            {
+                id: 9,
+                icon: '❓',
+                shortTitle: 'Tko sam ja?',
+                title: '10. Kviz brzih zagonetki: Tko sam ja?',
+                instruction: 'Pročitaj kratku zagonetku o dijelovima računala i odaberi točan odgovor između ponuđenih.',
+                hint: 'Pažljivo pročitaj opis u zagonetki – svaka skriva jedan poznati dio računala!'
+            }
+        ];
+
+        let currentGameIdx = 0;
+        let solvedGames = new Array(10).fill(false);
+
+        /* ==========================================================================
+           INICIJALIZACIJA NAVIGACIJE I POČETNOG EKRANA
+           ========================================================================== */
+        function initApp() {
+            renderNav();
+            renderWelcomeGrid();
+            updateScoreUI();
+        }
+
+        function renderNav() {
+            const nav = document.getElementById('gameNav');
+            nav.innerHTML = gamesMeta.map((g, idx) => {
+                const isSolved = solvedGames[idx];
+                const isActive = !document.getElementById('gameContainer').classList.contains('hidden') && currentGameIdx === idx;
+                let baseClass = "flex-shrink-0 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition border-2 ";
+                if (isActive) {
+                    baseClass += "bg-sky-500 text-white border-sky-600 shadow-sm";
+                } else if (isSolved) {
+                    baseClass += "bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200";
+                } else {
+                    baseClass += "bg-white text-slate-700 border-slate-200 hover:border-sky-300";
+                }
+                return `
+                    <button onclick="startGame(${idx})" class="${baseClass}">
+                        <span>${isSolved ? '⭐' : g.icon}</span>
+                        <span>${idx + 1}. ${g.shortTitle}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderWelcomeGrid() {
+            const grid = document.getElementById('welcomeGrid');
+            grid.innerHTML = gamesMeta.map((g, idx) => {
+                const isSolved = solvedGames[idx];
+                return `
+                    <div onclick="startGame(${idx})" class="cursor-pointer rounded-2xl p-4 border-2 transition transform hover:-translate-y-1 ${isSolved ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 hover:bg-sky-50 border-slate-200 hover:border-sky-300'} flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl border border-slate-100">
+                                ${g.icon}
+                            </div>
+                            <div>
+                                <div class="text-xs font-extrabold text-sky-600 uppercase">Mozgalica ${idx + 1}</div>
+                                <div class="font-black text-slate-800 text-base sm:text-lg">${g.shortTitle}</div>
+                            </div>
+                        </div>
+                        <div class="text-2xl">
+                            ${isSolved ? '⭐' : '▶️'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateScoreUI() {
+            const count = solvedGames.filter(Boolean).length;
+            document.getElementById('scoreCount').textContent = count;
+            renderNav();
+            renderWelcomeGrid();
+        }
+
+        function showWelcome() {
+            playSound('click');
+            document.getElementById('gameContainer').classList.add('hidden');
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            renderNav();
+            renderWelcomeGrid();
+        }
+
+        function startGame(idx) {
+            playSound('click');
+            currentGameIdx = idx;
+            const meta = gamesMeta[idx];
+
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('gameContainer').classList.remove('hidden');
+            document.getElementById('hintBox').classList.add('hidden');
+
+            document.getElementById('gameBadge').textContent = `Igra ${idx + 1} / 10`;
+            document.getElementById('gameTitle').textContent = meta.title;
+            document.getElementById('gameInstruction').textContent = meta.instruction;
+            document.getElementById('hintText').textContent = meta.hint;
+
+            const solvedMark = document.getElementById('gameSolvedMark');
+            if (solvedGames[idx]) solvedMark.classList.remove('hidden');
+            else solvedMark.classList.add('hidden');
+
+            document.getElementById('prevGameBtn').disabled = (idx === 0);
+            const nextBtn = document.getElementById('nextGameBtn');
+            if (idx === 9) {
+                nextBtn.innerHTML = `<span>Završi i vidi diplomu</span> <span>🏆</span>`;
+            } else {
+                nextBtn.innerHTML = `<span>Sljedeća</span> <span>➡️</span>`;
+            }
+
+            renderNav();
+            loadGameLogic(idx);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function prevGame() {
+            if (currentGameIdx > 0) startGame(currentGameIdx - 1);
+        }
+
+        function nextGame() {
+            if (currentGameIdx < 9) {
+                startGame(currentGameIdx + 1);
+            } else {
+                openDiplomaModal();
+            }
+        }
+
+        function showHint() {
+            playSound('click');
+            document.getElementById('hintBox').classList.remove('hidden');
+        }
+
+        function resetCurrentGame() {
+            playSound('click');
+            loadGameLogic(currentGameIdx);
+        }
+
+        function completeGame(idx, customMessage) {
+            const firstTime = !solvedGames[idx];
+            solvedGames[idx] = true;
+            updateScoreUI();
+            document.getElementById('gameSolvedMark').classList.remove('hidden');
+            playSound('win');
+
+            const totalSolved = solvedGames.filter(Boolean).length;
+            document.getElementById('feedbackEmoji').textContent = totalSolved === 10 ? '🏆' : '🌟';
+            document.getElementById('feedbackTitle').textContent = totalSolved === 10 ? 'ČESTITAMO! SVE RIJEŠENO!' : 'Bravo! Zvjezdica je tvoja!';
+            document.getElementById('feedbackMessage').textContent = customMessage || (firstTime ? `Osvojio/la si novu zvjezdicu! Ukupno imaš ${totalSolved} od 10 zvjezdica.` : 'Ponovno si uspješno riješio/la ovu mozgalicu!');
+            
+            const modalNextBtn = document.getElementById('modalNextBtn');
+            if (totalSolved === 10) {
+                modalNextBtn.textContent = 'Otvori diplomu 🏆';
+                modalNextBtn.onclick = () => { closeFeedbackModal(); openDiplomaModal(); };
+            } else if (idx === 9) {
+                modalNextBtn.textContent = 'Pregled svih igara';
+                modalNextBtn.onclick = () => { closeFeedbackModal(); showWelcome(); };
+            } else {
+                modalNextBtn.textContent = 'Sljedeća igra ➡️';
+                modalNextBtn.onclick = () => { closeFeedbackModal(); nextGame(); };
+            }
+
+            document.getElementById('feedbackModal').classList.remove('hidden');
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById('feedbackModal').classList.add('hidden');
+        }
+
+        function openDiplomaModal() {
+            playSound('click');
+            const total = solvedGames.filter(Boolean).length;
+            const statusText = document.getElementById('diplomaStatusText');
+            const starsDiv = document.getElementById('diplomaStars');
+
+            if (total === 10) {
+                statusText.innerHTML = `Čestitamo! Uspješno si riješio/la <span class="text-emerald-600 font-black">svih 10 informatičkih mozgalica</span> i zaslužio/la titulu pravog informatičkog stručnjaka!`;
+            } else {
+                statusText.innerHTML = `Trenutno imaš <span class="text-amber-600 font-black">${total} od 10</span> zvjezdica. Riješi preostale mozgalice za potpunu diplomu!`;
+            }
+
+            starsDiv.innerHTML = solvedGames.map((s, i) => 
+                `<span title="Igra ${i+1}" class="${s ? 'opacity-100 scale-110' : 'opacity-25 grayscale'} transition">${s ? '⭐' : '☆'}</span>`
+            ).join('');
+
+            document.getElementById('diplomaModal').classList.remove('hidden');
+        }
+
+        function closeDiplomaModal() {
+            document.getElementById('diplomaModal').classList.add('hidden');
+        }
+
+        function showDiplomaIfReady() {
+            openDiplomaModal();
+        }
+
+        /* ==========================================================================
+           USMJERIVAČ LOGIKE ZA SVIH 10 IGARA
+           ========================================================================== */
+        function loadGameLogic(idx) {
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+            switch (idx) {
+                case 0: renderGame1_WordSearch(board); break;
+                case 1: renderGame2_Crossword(board); break;
+                case 2: renderGame3_Rebus(board); break;
+                case 3: renderGame4_Anagram(board); break;
+                case 4: renderGame5_RocketHangman(board); break;
+                case 5: renderGame6_Matching(board); break;
+                case 6: renderGame7_FillLetters(board); break;
+                case 7: renderGame8_OddOneOut(board); break;
+                case 8: renderGame9_Cipher(board); break;
+                case 9: renderGame10_Riddles(board); break;
+            }
+        }
+
+        /* ==========================================================================
+           IGRA 1: OSMOSMJERKA (8x8)
+           ========================================================================== */
+        function renderGame1_WordSearch(board) {
+            // 8x8 mreža s riječima: MIŠ, EKRAN, PISAČ, MAPA, ZVUK, SLIKA
+            const gridData = [
+                ['Z', 'M', 'I', 'Š', 'T', 'O', 'P', 'S'],
+                ['V', 'K', 'R', 'A', 'B', 'N', 'E', 'L'],
+                ['U', 'E', 'K', 'R', 'A', 'N', 'D', 'I'],
+                ['K', 'O', 'D', 'P', 'L', 'I', 'M', 'K'],
+                ['B', 'P', 'I', 'S', 'A', 'Č', 'U', 'A'],
+                ['R', 'A', 'Č', 'U', 'N', 'T', 'V', 'O'],
+                ['N', 'E', 'M', 'A', 'P', 'A', 'Z', 'I'],
+                ['I', 'K', 'O', 'N', 'A', 'Š', 'Ž', 'Đ']
+            ];
+
+            const wordsToFind = [
+                { word: 'MIŠ', cells: [[0,1],[0,2],[0,3]], found: false },
+                { word: 'EKRAN', cells: [[2,1],[2,2],[2,3],[2,4],[2,5]], found: false },
+                { word: 'PISAČ', cells: [[4,1],[4,2],[4,3],[4,4],[4,5]], found: false },
+                { word: 'MAPA', cells: [[6,2],[6,3],[6,4],[6,5]], found: false },
+                { word: 'ZVUK', cells: [[0,0],[1,0],[2,0],[3,0]], found: false },
+                { word: 'SLIKA', cells: [[0,7],[1,7],[2,7],[3,7],[4,7]], found: false }
+            ];
+
+            let firstClick = null;
+            let foundCellsSet = new Set();
+
+            function updateUI() {
+                board.innerHTML = `
+                    <div class="flex flex-col md:flex-row items-center justify-center gap-8">
+                        <!-- Mreža 8x8 -->
+                        <div class="grid grid-cols-8 gap-1.5 sm:gap-2 bg-sky-100 p-3 sm:p-4 rounded-3xl border-4 border-sky-300 shadow-inner">
+                            ${gridData.map((row, r) => row.map((letter, c) => {
+                                const key = `${r},${c}`;
+                                const isFound = foundCellsSet.has(key);
+                                const isSelected = firstClick && firstClick[0] === r && firstClick[1] === c;
+                                let cls = "w-9 h-9 sm:w-12 sm:h-12 rounded-xl font-black text-lg sm:text-2xl flex items-center justify-center transition transform active:scale-95 ";
+                                if (isSelected) {
+                                    cls += "bg-amber-400 text-amber-950 ring-4 ring-amber-200 scale-105";
+                                } else if (isFound) {
+                                    cls += "bg-emerald-500 text-white shadow-sm";
+                                } else {
+                                    cls += "bg-white hover:bg-sky-50 text-slate-800 shadow-sm";
+                                }
+                                return `<button data-r="${r}" data-c="${c}" class="${cls}">${letter}</button>`;
+                            }).join('')).join('')}
+                        </div>
+
+                        <!-- Popis riječi -->
+                        <div class="w-full md:w-64 bg-slate-50 p-5 rounded-3xl border-2 border-slate-200">
+                            <h3 class="font-black text-lg text-slate-700 mb-3 text-center">Pronađi riječi:</h3>
+                            <div class="grid grid-cols-2 md:grid-cols-1 gap-2.5">
+                                ${wordsToFind.map(w => `
+                                    <div class="px-4 py-2 rounded-xl font-black text-center text-base sm:text-lg border-2 ${w.found ? 'bg-emerald-100 border-emerald-400 text-emerald-800 line-through' : 'bg-white border-slate-200 text-slate-700'}">
+                                        ${w.found ? '✅ ' : '🔎 '}${w.word}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <p class="text-xs font-bold text-slate-500 mt-4 text-center">
+                                Savjet: Klikni prvo slovo riječi, a zatim zadnje slovo!
+                            </p>
+                        </div>
+                    </div>
+                `;
+
+                board.querySelectorAll('button[data-r]').forEach(btn => {
+                    btn.onclick = () => {
+                        const r = parseInt(btn.dataset.r);
+                        const c = parseInt(btn.dataset.c);
+                        handleCellClick(r, c);
+                    };
+                });
+            }
+
+            function handleCellClick(r, c) {
+                playSound('click');
+                if (!firstClick) {
+                    firstClick = [r, c];
+                    updateUI();
+                    return;
+                }
+
+                const [r1, c1] = firstClick;
+                if (r1 === r && c1 === c) {
+                    firstClick = null;
+                    updateUI();
+                    return;
+                }
+
+                // Provjera odgovara li odabir nekoj od riječi (naprijed ili natrag)
+                let matchedWord = null;
+                for (let w of wordsToFind) {
+                    if (w.found) continue;
+                    const start = w.cells[0];
+                    const end = w.cells[w.cells.length - 1];
+                    if ((start[0] === r1 && start[1] === c1 && end[0] === r && end[1] === c) ||
+                        (end[0] === r1 && end[1] === c1 && start[0] === r && start[1] === c)) {
+                        matchedWord = w;
+                        break;
+                    }
+                }
+
+                firstClick = null;
+                if (matchedWord) {
+                    matchedWord.found = true;
+                    matchedWord.cells.forEach(([cr, cc]) => foundCellsSet.add(`${cr},${cc}`));
+                    playSound('success');
+                    updateUI();
+                    if (wordsToFind.every(w => w.found)) {
+                        setTimeout(() => completeGame(0, 'Pronašao/la si svih 6 skrivenih riječi u osmosmjerci!'), 300);
+                    }
+                } else {
+                    playSound('error');
+                    updateUI();
+                }
+            }
+
+            updateUI();
+        }
+
+        /* ==========================================================================
+           IGRA 2: MALA KRIŽALJKA
+           ========================================================================== */
+        function renderGame2_Crossword(board) {
+            // 6x6 mreža s 5 informatičkih riječi:
+            // Stupac 2 (okomito): P I S A Č (redovi 0..4)
+            // Red 0 (vodoravno, kol 2..4): P I S -> zamijenimo za bolje križanje:
+            // Stupac 2 (redovi 0..4): P I S A Č
+            // Red 0 (kol 1..3): M I Š -> kol 1=M, kol 2=I (ne siječe P).
+            // Napravimo čistu 6x6 križaljku:
+            // Okomito (kol 2, red 0..4): P I S A Č
+            // Vodoravno 1 (red 1, kol 1..3): M I Š (siječe I na [1,2]!)
+            // Vodoravno 2 (red 3, kol 0..3): M A P A (siječe A na [3,2]!)
+            // Vodoravno 3 (red 4, kol 2..5): Č I P S -> bolje:
+            // Vodoravno 3 (red 2, kol 2..6 -> 7 kolona): S L I K A (siječe S na [2,2]!)
+            // Vodoravno 4 (red 0, kol 2..5): P I K O -> ne, neka bude 4 jasne riječi koje se savršeno sijeku!
+            // Dodajmo još 5. riječ: E K R A N okomito na kol 5 (red 1..5), siječe A iz SLIKA na [2,5]!
+            // Provjera sjecišta (6 redova x 7 stupaca):
+            // 1. Okomito (kol 2, red 0..4): P (0,2), I (1,2), S (2,2), A (3,2), Č (4,2) -> PISAČ
+            // 2. Vodoravno (red 1, kol 1..3): M (1,1), I (1,2), Š (1,3) -> MIŠ
+            // 3. Vodoravno (red 2, kol 2..6): S (2,2), L (2,3), I (2,4), K (2,5), A (2,6) -> SLIKA
+            // 4. Vodoravno (red 3, kol 0..3): M (3,0), A (3,1), P (3,2), A (3,3) -> MAPA
+            // 5. Okomito (kol 6, red 1..5): R (1,6), A (2,6), Č (3,6), U (4,6), N (5,6) -> ili E K R A N na kol 6:
+            //    red 0: E (0,6), red 1: K (1,6), red 2: R -> ne siječe A.
+            //    Stavimo E K R A N okomito na kol 6 tako da A bude na (2,6):
+            //    red 0: K (0,6)? Ne, E K R A N ima A na 4. mjestu:
+            //    red 0: E(0,4)? Ne, ako je A na (2,6), onda je E na (-1,6) - ne stane.
+            //    Stavimo SLIKA u red 3, a MAPA u red 0? Ne, PISAČ ima S na redu 2, A na redu 3.
+            //    Stavimo E K R A N vodoravno u red 4? Ne, PISAČ ima Č na (4,2).
+            //    Stavimo Z V U K okomito na kol 5 (red 0..3): Z(0,5), V(1,5), U(2,5) - ne siječe K.
+            //    Ako je SLIKA u redu 2 (kol 2..6): S(2,2), L(2,3), I(2,4), K(2,5), A(2,6):
+            //    Okomito kol 5 (red 0..3): Z(0,5), V(1,5), U(2,5) -> ako je riječ V U K? Ne, informatička riječ:
+            //    Okomito kol 5 (red 1..4): I(1,5), K(2,5), O(3,5), N(4,5), A(5,5) -> IKONA! Siječe K na (2,5)!
+            // Provjerimo sve 5 riječi (6 redova x 7 stupaca):
+            // 1. Okomito (kol 2, red 0..4): P I S A Č
+            // 2. Vodoravno (red 1, kol 1..3): M I Š
+            // 3. Vodoravno (red 2, kol 2..6): S L I K A
+            // 4. Vodoravno (red 3, kol 0..3): M A P A
+            // 5. Okomito (kol 5, red 1..5): I K O N A
+            // Savršeno! Svaka riječ je informatička i sve su povezane!
+
+            const rows = 6, cols = 7;
+            const solution = Array.from({ length: rows }, () => Array(cols).fill(null));
+            const numbers = {};
+
+            function placeWord(word, r, c, dir, num) {
+                numbers[`${r},${c}`] = numbers[`${r},${c}`] ? `${numbers[`${r},${c}`]}/${num}` : `${num}`;
+                for (let i = 0; i < word.length; i++) {
+                    const rr = dir === 'H' ? r : r + i;
+                    const cc = dir === 'H' ? c + i : c;
+                    solution[rr][cc] = word[i];
+                }
+            }
+
+            placeWord('PISAČ', 0, 2, 'V', 1);
+            placeWord('MIŠ', 1, 1, 'H', 2);
+            placeWord('SLIKA', 2, 2, 'H', 3);
+            placeWord('MAPA', 3, 0, 'H', 4);
+            placeWord('IKONA', 1, 5, 'V', 5);
+
+            board.innerHTML = `
+                <div class="flex flex-col lg:flex-row items-center justify-center gap-8">
+                    <!-- Mreža križaljke -->
+                    <div class="bg-sky-100 p-3 sm:p-4 rounded-3xl border-4 border-sky-300 shadow-inner">
+                        <div class="grid grid-cols-7 gap-1.5">
+                            ${solution.map((row, r) => row.map((cell, c) => {
+                                if (!cell) {
+                                    return `<div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-sky-200/60"></div>`;
+                                }
+                                const numLabel = numbers[`${r},${c}`] || '';
+                                return `
+                                    <div class="relative w-10 h-10 sm:w-12 sm:h-12">
+                                        ${numLabel ? `<span class="absolute top-0.5 left-1.5 text-[10px] sm:text-xs font-black text-sky-600 pointer-events-none">${numLabel}</span>` : ''}
+                                        <input type="text" maxlength="1" data-r="${r}" data-c="${c}"
+                                            class="cw-cell w-full h-full rounded-xl bg-white border-2 border-sky-300 text-center font-black text-xl sm:text-2xl uppercase text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-amber-50 transition">
+                                    </div>
+                                `;
+                            }).join('')).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Opisi -->
+                    <div class="w-full lg:w-96 bg-slate-50 p-5 rounded-3xl border-2 border-slate-200 space-y-4">
+                        <div>
+                            <h4 class="font-black text-sky-700 text-lg mb-1">➡️ Vodoravno:</h4>
+                            <ul class="space-y-1.5 text-sm sm:text-base font-bold text-slate-700">
+                                <li><span class="text-sky-600 font-black">2.</span> Pomiče strelicu na ekranu 🖱️</li>
+                                <li><span class="text-sky-600 font-black">3.</span> Crtež ili fotografija na računalu 🖼️</li>
+                                <li><span class="text-sky-600 font-black">4.</span> Žuta fascikla u koju spremamo datoteke 📁</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-black text-emerald-700 text-lg mb-1">⬇️ Okomito:</h4>
+                            <ul class="space-y-1.5 text-sm sm:text-base font-bold text-slate-700">
+                                <li><span class="text-emerald-600 font-black">1.</span> Uređaj koji ispisuje crtež na papir 🖨️</li>
+                                <li><span class="text-emerald-600 font-black">5.</span> Mala sličica programa na radnoj površini 🧩</li>
+                            </ul>
+                        </div>
+                        <button id="checkCwBtn" class="w-full bubble-btn bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3 rounded-2xl text-lg mt-2">
+                            Provjeri križaljku ✅
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            const inputs = Array.from(board.querySelectorAll('.cw-cell'));
+            inputs.forEach((inp, idx) => {
+                inp.addEventListener('input', (e) => {
+                    e.target.value = e.target.value.toUpperCase();
+                    e.target.classList.remove('bg-red-100', 'border-red-400', 'bg-emerald-100', 'border-emerald-400');
+                    if (e.target.value && idx < inputs.length - 1) {
+                        inputs[idx + 1].focus();
+                    }
+                });
+            });
+
+            document.getElementById('checkCwBtn').onclick = () => {
+                let allCorrect = true;
+                inputs.forEach(inp => {
+                    const r = parseInt(inp.dataset.r);
+                    const c = parseInt(inp.dataset.c);
+                    const val = inp.value.trim().toUpperCase();
+                    if (val === solution[r][c]) {
+                        inp.classList.remove('bg-red-100', 'border-red-400');
+                        inp.classList.add('bg-emerald-100', 'border-emerald-400');
+                    } else {
+                        allCorrect = false;
+                        inp.classList.remove('bg-emerald-100', 'border-emerald-400');
+                        inp.classList.add('bg-red-100', 'border-red-400');
+                    }
+                });
+
+                if (allCorrect) {
+                    completeGame(1, 'Sve riječi u križaljci su točno upisane!');
+                } else {
+                    playSound('error');
+                }
+            };
+        }
+
+        /* ==========================================================================
+           IGRA 3: SLIKOVNI REBUSI
+           ========================================================================== */
+        function renderGame3_Rebus(board) {
+            const rebuses = [
+                {
+                    visual: '🖌️ <span class="text-sm bg-rose-100 text-rose-700 px-2 py-0.5 rounded-lg font-black">- KIST</span> &nbsp; <span class="font-black text-2xl">PI + </span> 🪚 <span class="text-sm bg-rose-100 text-rose-700 px-2 py-0.5 rounded-lg font-black">- A</span> <span class="font-black text-2xl">+ Č</span>',
+                    simpleClue: 'PI + 🧂 (SOL - OL) + AČ = Uređaj koji ispisuje na papir',
+                    prettyDisplay: `
+                        <div class="flex flex-wrap items-center justify-center gap-2 text-2xl sm:text-3xl font-black">
+                            <span class="bg-sky-100 text-sky-800 px-3 py-1 rounded-xl">PI</span>
+                            <span>+</span>
+                            <div class="flex flex-col items-center bg-amber-50 border-2 border-amber-200 px-3 py-1 rounded-xl">
+                                <span class="text-3xl">🧂</span>
+                                <span class="text-xs text-rose-600 font-black">SOL - OL = S</span>
+                            </div>
+                            <span>+</span>
+                            <span class="bg-sky-100 text-sky-800 px-3 py-1 rounded-xl">AČ</span>
+                        </div>
+                    `,
+                    answer: 'PISAČ',
+                    solved: false
+                },
+                {
+                    prettyDisplay: `
+                        <div class="flex flex-wrap items-center justify-center gap-2 text-2xl sm:text-3xl font-black">
+                            <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-xl">EK</span>
+                            <span>+</span>
+                            <div class="flex flex-col items-center bg-amber-50 border-2 border-amber-200 px-3 py-1 rounded-xl">
+                                <span class="text-3xl">🩹</span>
+                                <span class="text-xs text-rose-600 font-black">RANA - A = RAN</span>
+                            </div>
+                        </div>
+                    `,
+                    answer: 'EKRAN',
+                    solved: false
+                },
+                {
+                    prettyDisplay: `
+                        <div class="flex flex-wrap items-center justify-center gap-2 text-2xl sm:text-3xl font-black">
+                            <div class="flex flex-col items-center bg-amber-50 border-2 border-amber-200 px-3 py-1 rounded-xl">
+                                <span class="text-4xl">🐭</span>
+                                <span class="text-xs text-slate-500 font-extrabold">Mala životinja i dio računala!</span>
+                            </div>
+                        </div>
+                    `,
+                    answer: 'MIŠ',
+                    solved: false
+                }
+            ];
+
+            board.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    ${rebuses.map((reb, idx) => `
+                        <div id="rebusCard_${idx}" class="bg-slate-50 border-3 border-slate-200 rounded-3xl p-5 flex flex-col justify-between items-center text-center shadow-sm">
+                            <span class="bg-sky-500 text-white text-xs font-black px-3 py-1 rounded-full mb-3">Rebus #${idx + 1}</span>
+                            <div class="my-3">${reb.prettyDisplay}</div>
+                            <div class="w-full mt-4 space-y-2">
+                                <input id="rebusInput_${idx}" type="text" placeholder="Upiši rješenje..." 
+                                    class="w-full text-center font-black text-xl uppercase py-2.5 px-3 rounded-2xl border-2 border-slate-300 focus:outline-none focus:border-sky-500">
+                                <button id="rebusBtn_${idx}" onclick="checkSingleRebus(${idx})" class="w-full bubble-btn bg-sky-500 hover:bg-sky-600 text-white font-black py-2.5 rounded-2xl">
+                                    Provjeri
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            window.checkSingleRebus = (idx) => {
+                const inp = document.getElementById(`rebusInput_${idx}`);
+                const btn = document.getElementById(`rebusBtn_${idx}`);
+                const card = document.getElementById(`rebusCard_${idx}`);
+                const val = inp.value.trim().toUpperCase();
+
+                if (val === rebuses[idx].answer) {
+                    rebuses[idx].solved = true;
+                    inp.disabled = true;
+                    btn.disabled = true;
+                    btn.textContent = 'Točno! ✅';
+                    btn.className = 'w-full bg-emerald-500 text-white font-black py-2.5 rounded-2xl';
+                    card.classList.add('bg-emerald-50', 'border-emerald-300');
+                    playSound('success');
+
+                    if (rebuses.every(r => r.solved)) {
+                        setTimeout(() => completeGame(2, 'Odgonetnuo/la si sva tri slikovna rebusa!'), 300);
+                    }
+                } else {
+                    playSound('error');
+                    inp.classList.add('border-rose-500', 'bg-rose-50');
+                    setTimeout(() => inp.classList.remove('border-rose-500', 'bg-rose-50'), 800);
+                }
+            };
+        }
+
+        /* ==========================================================================
+           IGRA 4: ISPREMIJEŠANA SLOVA (ANAGRAMI)
+           ========================================================================== */
+        function renderGame4_Anagram(board) {
+            const words = [
+                { word: 'RAČUNALO', emoji: '🖥️', hint: 'Glavni uređaj bez kojeg ne možemo na informatici.' },
+                { word: 'TIPKOVNICA', emoji: '⌨️', hint: 'Ima puno tipki sa slovima i brojevima.' },
+                { word: 'ZVUČNIK', emoji: '🔊', hint: 'Pomaže nam da čujemo glazbu i zvukove.' }
+            ];
+
+            let currentWordIdx = 0;
+            let scrambled = [];
+            let selectedIndices = [];
+
+            function setupWord() {
+                const target = words[currentWordIdx].word;
+                const letters = target.split('');
+                // Miješanje slova dok ne budu različita od originala
+                do {
+                    scrambled = [...letters].sort(() => Math.random() - 0.5);
+                } while (scrambled.join('') === target);
+                selectedIndices = [];
+                render();
+            }
+
+            function render() {
+                const item = words[currentWordIdx];
+                const targetLen = item.word.length;
+                const builtWord = selectedIndices.map(i => scrambled[i]).join('');
+
+                board.innerHTML = `
+                    <div class="max-w-2xl mx-auto text-center">
+                        <div class="inline-block bg-purple-100 text-purple-800 font-black px-4 py-1 rounded-full text-sm mb-3">
+                            Riječ ${currentWordIdx + 1} od ${words.length}
+                        </div>
+                        <div class="text-6xl mb-2">${item.emoji}</div>
+                        <p class="text-slate-600 font-bold mb-6">${item.hint}</p>
+
+                        <!-- Polja za složenu riječ -->
+                        <div class="flex flex-wrap justify-center gap-2 mb-6">
+                            ${Array.from({ length: targetLen }).map((_, idx) => {
+                                const hasLetter = idx < selectedIndices.length;
+                                const letter = hasLetter ? scrambled[selectedIndices[idx]] : '';
+                                return `
+                                    <button onclick="removeAnagramLetter(${idx})" class="w-11 h-12 sm:w-14 sm:h-14 rounded-2xl font-black text-2xl flex items-center justify-center border-3 transition ${hasLetter ? 'bg-emerald-500 text-white border-emerald-600 shadow-md cursor-pointer' : 'bg-slate-100 border-dashed border-slate-300 text-slate-400'}">
+                                        ${letter}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Ponuđena ispremiješana slova -->
+                        <div class="flex flex-wrap justify-center gap-2.5 bg-sky-50 p-5 rounded-3xl border-2 border-sky-200 mb-4">
+                            ${scrambled.map((char, idx) => {
+                                const used = selectedIndices.includes(idx);
+                                return `
+                                    <button onclick="pickAnagramLetter(${idx})" ${used ? 'disabled' : ''} 
+                                        class="bubble-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl font-black text-2xl flex items-center justify-center ${used ? 'opacity-20 bg-slate-200 text-slate-400' : 'bg-amber-400 hover:bg-amber-500 text-amber-950'}">
+                                        ${char}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <button onclick="clearAnagram()" class="text-sm font-extrabold text-slate-500 hover:text-rose-600 underline">
+                            Obriši i složi ponovno
+                        </button>
+                    </div>
+                `;
+            }
+
+            window.pickAnagramLetter = (idx) => {
+                if (selectedIndices.includes(idx)) return;
+                playSound('click');
+                selectedIndices.push(idx);
+                render();
+
+                const target = words[currentWordIdx].word;
+                if (selectedIndices.length === target.length) {
+                    const attempt = selectedIndices.map(i => scrambled[i]).join('');
+                    if (attempt === target) {
+                        playSound('success');
+                        setTimeout(() => {
+                            if (currentWordIdx < words.length - 1) {
+                                currentWordIdx++;
+                                setupWord();
+                            } else {
+                                completeGame(3, 'Složio/la si sve tri informatičke riječi od ispremiješanih slova!');
+                            }
+                        }, 450);
+                    } else {
+                        playSound('error');
+                        setTimeout(() => {
+                            selectedIndices = [];
+                            render();
+                        }, 600);
+                    }
+                }
+            };
+
+            window.removeAnagramLetter = (posIdx) => {
+                if (posIdx < selectedIndices.length) {
+                    playSound('click');
+                    selectedIndices.splice(posIdx, 1);
+                    render();
+                }
+            };
+
+            window.clearAnagram = () => {
+                playSound('click');
+                selectedIndices = [];
+                render();
+            };
+
+            setupWord();
+        }
+
+        /* ==========================================================================
+           IGRA 5: POGODI RIJEČ I SLOŽI RAKETU (PRIJATELJSKA VJEŠALA)
+           ========================================================================== */
+        function renderGame5_RocketHangman(board) {
+            const wordList = [
+                { word: 'LOZINKA', clue: 'Tajni ključ ili riječ koja štiti tvoj račun.' },
+                { word: 'ROBOT', clue: 'Pametni stroj koji izvršava naredbe.' },
+                { word: 'IKONA', clue: 'Mala sličica na ekranu na koju kliknemo.' }
+            ];
+            const alphabet = ['A','B','C','Č','Ć','D','Đ','E','F','G','H','I','J','K','L','M','N','O','P','R','S','Š','T','U','V','Z','Ž'];
+
+            let stageIdx = 0;
+            let guessed = new Set();
+            let mistakes = 0;
+            const maxMistakes = 5;
+
+            function render() {
+                const current = wordList[stageIdx];
+                const letters = current.word.split('');
+                const isWordComplete = letters.every(l => guessed.has(l));
+                const isFailed = mistakes >= maxMistakes;
+
+                // Dijelovi rakete koji se grade pri pogreškama (prijateljski prikaz)
+                const rocketParts = [
+                    mistakes >= 1 ? '🔥' : '⚪',
+                    mistakes >= 2 ? '🚀' : '⚪',
+                    mistakes >= 3 ? '🛰️' : '⚪',
+                    mistakes >= 4 ? '☄️' : '⚪',
+                    mistakes >= 5 ? '💥' : '⚪'
+                ];
+
+                board.innerHTML = `
+                    <div class="max-w-3xl mx-auto text-center">
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-4 py-3 rounded-2xl border-2 border-slate-200 mb-6">
+                            <span class="font-black text-sky-700">Riječ ${stageIdx + 1} / ${wordList.length}</span>
+                            <div class="flex items-center gap-1.5 text-xl" title="Preostali pokušaji">
+                                <span class="text-sm font-bold text-slate-500 mr-1">Pokušaji:</span>
+                                ${Array.from({ length: maxMistakes }).map((_, i) => 
+                                    `<span>${i < (maxMistakes - mistakes) ? '❤️' : '🤍'}</span>`
+                                ).join('')}
+                            </div>
+                        </div>
+
+                        <p class="text-lg font-bold text-slate-700 mb-4">💡 Opis: <span class="text-sky-700">${current.clue}</span></p>
+
+                        <!-- Prikaz slova tajne riječi -->
+                        <div class="flex flex-wrap justify-center gap-2 sm:gap-3 my-6">
+                            ${letters.map(l => {
+                                const show = guessed.has(l) || isFailed;
+                                return `
+                                    <div class="w-11 h-14 sm:w-14 sm:h-16 rounded-2xl border-b-4 font-black text-2xl sm:text-3xl flex items-center justify-center ${guessed.has(l) ? 'bg-emerald-100 border-emerald-500 text-emerald-800' : isFailed ? 'bg-rose-100 border-rose-400 text-rose-700' : 'bg-sky-50 border-sky-400 text-transparent'}">
+                                        ${show ? l : '_'}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${isFailed ? `
+                            <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 mb-4">
+                                <p class="font-black text-rose-700 text-lg mb-2">Ups! Raketa je poletjela bez nas! Riječ je bila: ${current.word}</p>
+                                <button onclick="retryRocketWord()" class="bubble-btn bg-rose-500 text-white font-black px-6 py-2 rounded-xl">Pokušaj ponovno ovu riječ 🔄</button>
+                            </div>
+                        ` : `
+                            <!-- Hrvatska tipkovnica -->
+                            <div class="flex flex-wrap justify-center gap-1.5 sm:gap-2 max-w-2xl mx-auto">
+                                ${alphabet.map(char => {
+                                    const used = guessed.has(char);
+                                    const isCorrect = used && current.word.includes(char);
+                                    let btnCls = "w-10 h-11 sm:w-11 sm:h-12 rounded-xl font-black text-lg transition ";
+                                    if (!used) btnCls += "bubble-btn bg-white hover:bg-sky-100 border-2 border-slate-200 text-slate-800";
+                                    else if (isCorrect) btnCls += "bg-emerald-500 text-white opacity-90";
+                                    else btnCls += "bg-slate-200 text-slate-400 opacity-50";
+
+                                    return `<button onclick="guessRocketLetter('${char}')" ${used ? 'disabled' : ''} class="${btnCls}">${char}</button>`;
+                                }).join('')}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }
+
+            window.guessRocketLetter = (char) => {
+                if (guessed.has(char)) return;
+                guessed.add(char);
+                const current = wordList[stageIdx];
+
+                if (current.word.includes(char)) {
+                    playSound('success');
+                    const isComplete = current.word.split('').every(l => guessed.has(l));
+                    render();
+                    if (isComplete) {
+                        setTimeout(() => {
+                            if (stageIdx < wordList.length - 1) {
+                                stageIdx++;
+                                guessed.clear();
+                                mistakes = 0;
+                                render();
+                            } else {
+                                completeGame(4, 'Pogodio/la si sve tajne riječi prije nego što je raketa odletjela!');
+                            }
+                        }, 600);
+                    }
+                } else {
+                    mistakes++;
+                    playSound('error');
+                    render();
+                }
+            };
+
+            window.retryRocketWord = () => {
+                playSound('click');
+                guessed.clear();
+                mistakes = 0;
+                render();
+            };
+
+            render();
+        }
+
+        /* ==========================================================================
+           IGRA 6: SPOJI PAROVE
+           ========================================================================== */
+        function renderGame6_Matching(board) {
+            const pairs = [
+                { id: 1, left: '🖱️ MIŠ', right: 'Pomiče strelicu po ekranu', matched: false },
+                { id: 2, left: '🖨️ PISAČ', right: 'Ispisuje crtež ili tekst na papir', matched: false },
+                { id: 3, left: '⌨️ TIPKOVNICA', right: 'Služi za pisanje slova i brojeva', matched: false },
+                { id: 4, left: '🔊 ZVUČNIK', right: 'Pušta zvuk i glazbu iz računala', matched: false },
+                { id: 5, left: '📁 MAPA', right: 'Čuva naše crteže i datoteke na okupu', matched: false }
+            ];
+
+            const rightShuffled = [...pairs].sort(() => Math.random() - 0.5);
+            let selectedLeftId = null;
+            let selectedRightId = null;
+
+            function render() {
+                board.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                        <!-- Lijevi stupac: Pojmovi -->
+                        <div class="space-y-3">
+                            <h4 class="font-black text-center text-sky-700 text-lg mb-2">Uređaj ili pojam</h4>
+                            ${pairs.map(p => {
+                                let cls = "w-full p-4 rounded-2xl font-black text-lg sm:text-xl text-left flex items-center justify-between border-3 transition ";
+                                if (p.matched) cls += "bg-emerald-100 border-emerald-400 text-emerald-800 opacity-75";
+                                else if (selectedLeftId === p.id) cls += "bg-amber-300 border-amber-500 text-amber-950 scale-[1.02] shadow-md";
+                                else cls += "bubble-btn bg-white hover:bg-sky-50 border-sky-200 text-slate-800";
+                                return `
+                                    <button onclick="selectLeftMatch(${p.id})" ${p.matched ? 'disabled' : ''} class="${cls}">
+                                        <span>${p.left}</span>
+                                        <span>${p.matched ? '✅' : '👉'}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Desni stupac: Opisi -->
+                        <div class="space-y-3">
+                            <h4 class="font-black text-center text-purple-700 text-lg mb-2">Čemu služi?</h4>
+                            ${rightShuffled.map(p => {
+                                let cls = "w-full p-4 rounded-2xl font-bold text-base sm:text-lg text-left flex items-center justify-between border-3 transition ";
+                                if (p.matched) cls += "bg-emerald-100 border-emerald-400 text-emerald-800 opacity-75";
+                                else if (selectedRightId === p.id) cls += "bg-amber-300 border-amber-500 text-amber-950 scale-[1.02] shadow-md";
+                                else cls += "bubble-btn bg-white hover:bg-purple-50 border-purple-200 text-slate-700";
+                                return `
+                                    <button onclick="selectRightMatch(${p.id})" ${p.matched ? 'disabled' : ''} class="${cls}">
+                                        <span>${p.right}</span>
+                                        <span>${p.matched ? '✅' : '🎯'}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            function checkMatch() {
+                if (selectedLeftId !== null && selectedRightId !== null) {
+                    if (selectedLeftId === selectedRightId) {
+                        playSound('success');
+                        const item = pairs.find(p => p.id === selectedLeftId);
+                        item.matched = true;
+                        selectedLeftId = null;
+                        selectedRightId = null;
+                        render();
+
+                        if (pairs.every(p => p.matched)) {
+                            setTimeout(() => completeGame(5, 'Povezao/la si sve informatičke pojmove s njihovim opisima!'), 300);
+                        }
+                    } else {
+                        playSound('error');
+                        setTimeout(() => {
+                            selectedLeftId = null;
+                            selectedRightId = null;
+                            render();
+                        }, 450);
+                    }
+                }
+            }
+
+            window.selectLeftMatch = (id) => {
+                playSound('click');
+                selectedLeftId = id;
+                render();
+                checkMatch();
+            };
+
+            window.selectRightMatch = (id) => {
+                playSound('click');
+                selectedRightId = id;
+                render();
+                checkMatch();
+            };
+
+            render();
+        }
+
+        /* ==========================================================================
+           IGRA 7: DOPUNI RIJEČ (DIJAKRITIČKI ZNAKOVI I SAMOGLASNICI)
+           ========================================================================== */
+        function renderGame7_FillLetters(board) {
+            const tasks = [
+                { prefix: 'RA', missing: 'Č', suffix: 'UNALO', options: ['Č', 'Ć', 'Š'], emoji: '💻' },
+                { prefix: 'PI', missing: 'S', suffix: 'AČ', options: ['S', 'Š', 'Ž'], emoji: '🖨️' },
+                { prefix: 'ZVU', missing: 'Č', suffix: 'NIK', options: ['Ć', 'Č', 'Đ'], emoji: '🔊' },
+                { prefix: 'MRE', missing: 'Ž', suffix: 'A', options: ['Z', 'Ž', 'Š'], emoji: '🌐' },
+                { prefix: 'MI', missing: 'Š', suffix: '', options: ['S', 'Š', 'Č'], emoji: '🖱️' }
+            ];
+
+            let currentIdx = 0;
+
+            function render() {
+                const t = tasks[currentIdx];
+                board.innerHTML = `
+                    <div class="max-w-xl mx-auto text-center">
+                        <div class="inline-block bg-amber-100 text-amber-800 font-black px-4 py-1 rounded-full text-sm mb-3">
+                            Zadatak ${currentIdx + 1} od ${tasks.length}
+                        </div>
+                        <div class="text-6xl mb-4">${t.emoji}</div>
+
+                        <!-- Riječ s prazninom -->
+                        <div class="flex items-center justify-center gap-1 text-3xl sm:text-5xl font-black text-slate-800 tracking-wider my-6 bg-slate-50 py-6 px-4 rounded-3xl border-3 border-slate-200">
+                            <span>${t.prefix}</span>
+                            <span id="missingSlot" class="inline-flex items-center justify-center w-12 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-200 border-3 border-dashed border-amber-500 text-amber-900 mx-1">?</span>
+                            <span>${t.suffix}</span>
+                        </div>
+
+                        <p class="font-bold text-slate-600 mb-4">Odaberi točno slovo koje nedostaje:</p>
+
+                        <div class="flex justify-center gap-4">
+                            ${t.options.map(opt => `
+                                <button onclick="chooseMissingLetter('${opt}')" class="bubble-btn w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-sky-500 hover:bg-sky-600 text-white font-black text-3xl sm:text-4xl">
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            window.chooseMissingLetter = (opt) => {
+                const t = tasks[currentIdx];
+                const slot = document.getElementById('missingSlot');
+                if (opt === t.missing) {
+                    playSound('success');
+                    slot.textContent = opt;
+                    slot.className = "inline-flex items-center justify-center w-12 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-500 text-white mx-1 animate-pop";
+                    setTimeout(() => {
+                        if (currentIdx < tasks.length - 1) {
+                            currentIdx++;
+                            render();
+                        } else {
+                            completeGame(6, 'Odlično poznaješ pisanje informatičkih riječi i hrvatskih slova!');
+                        }
+                    }, 550);
+                } else {
+                    playSound('error');
+                    slot.textContent = opt;
+                    slot.classList.add('bg-rose-400', 'text-white');
+                    setTimeout(() => {
+                        slot.textContent = '?';
+                        slot.classList.remove('bg-rose-400', 'text-white');
+                    }, 500);
+                }
+            };
+
+            render();
+        }
+
+        /* ==========================================================================
+           IGRA 8: IZBACI ULJEZA
+           ========================================================================== */
+        function renderGame8_OddOneOut(board) {
+            const rounds = [
+                {
+                    question: 'Pronađi uljeza među dijelovima računala:',
+                    items: [
+                        { label: 'MIŠ', emoji: '🖱️', isOdd: false },
+                        { label: 'TIPKOVNICA', emoji: '⌨️', isOdd: false },
+                        { label: 'JABUKA', emoji: '🍎', isOdd: true },
+                        { label: 'EKRAN', emoji: '🖥️', isOdd: false }
+                    ],
+                    explanation: 'Točno! Jabuka je ukusno voće, a miš, tipkovnica i ekran su dijelovi računala.'
+                },
+                {
+                    question: 'Pronađi uljeza među uređajima koji puštaju ili ispisuju podatke:',
+                    items: [
+                        { label: 'PISAČ', emoji: '🖨️', isOdd: false },
+                        { label: 'ZVUČNIK', emoji: '🔊', isOdd: false },
+                        { label: 'SLUŠALICE', emoji: '🎧', isOdd: false },
+                        { label: 'LOPTA', emoji: '⚽', isOdd: true }
+                    ],
+                    explanation: 'Bravo! Lopta služi za igru na igralištu, a pisač, zvučnik i slušalice su računalni uređaji.'
+                },
+                {
+                    question: 'Pronađi uljeza među pojmovima na ekranu računala:',
+                    items: [
+                        { label: 'MAPA', emoji: '📁', isOdd: false },
+                        { label: 'IKONA', emoji: '🖼️', isOdd: false },
+                        { label: 'BICIKL', emoji: '🚲', isOdd: true },
+                        { label: 'STRELICA', emoji: '↖️', isOdd: false }
+                    ],
+                    explanation: 'Odlično! Bicikl vozimo vani, dok mapu, ikonu i strelicu vidimo na zaslonu računala.'
+                }
+            ];
+
+            let roundIdx = 0;
+            let feedbackMsg = '';
+
+            function render() {
+                const r = rounds[roundIdx];
+                board.innerHTML = `
+                    <div class="max-w-2xl mx-auto text-center">
+                        <div class="inline-block bg-rose-100 text-rose-800 font-black px-4 py-1 rounded-full text-sm mb-3">
+                            Zadatak ${roundIdx + 1} od ${rounds.length}
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-black text-slate-800 mb-6">${r.question}</h3>
+
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            ${r.items.map((item, i) => `
+                                <button onclick="pickOddItem(${i})" class="bubble-btn bg-white hover:bg-amber-50 border-3 border-slate-200 hover:border-amber-400 rounded-3xl p-6 flex flex-col items-center justify-center gap-2 transition">
+                                    <span class="text-5xl sm:text-6xl">${item.emoji}</span>
+                                    <span class="font-black text-lg sm:text-xl text-slate-800">${item.label}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        ${feedbackMsg ? `
+                            <div class="bg-emerald-100 border-2 border-emerald-400 text-emerald-900 font-bold p-4 rounded-2xl animate-pop">
+                                🎉 ${feedbackMsg}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            window.pickOddItem = (i) => {
+                const r = rounds[roundIdx];
+                if (r.items[i].isOdd) {
+                    playSound('success');
+                    feedbackMsg = r.explanation;
+                    render();
+                    setTimeout(() => {
+                        feedbackMsg = '';
+                        if (roundIdx < rounds.length - 1) {
+                            roundIdx++;
+                            render();
+                        } else {
+                            completeGame(7, 'Pronašao/la si sve uljeze! Imaš oštro oko pravog informatičara.');
+                        }
+                    }, 1600);
+                } else {
+                    playSound('error');
+                }
+            };
+
+            render();
+        }
+
+        /* ==========================================================================
+           IGRA 9: TAJNA ŠIFRA (KRIPTOGRAFIJA ZA DJECU)
+           ========================================================================== */
+        function renderGame9_Cipher(board) {
+            const legend = [
+                { sym: '⭐', letter: 'K' },
+                { sym: '🌙', letter: 'O' },
+                { sym: '☀️', letter: 'D' },
+                { sym: '🍎', letter: 'I' },
+                { sym: '🚀', letter: 'G' },
+                { sym: '🎈', letter: 'R' },
+                { sym: '🐱', letter: 'A' },
+                { sym: '🍀', letter: 'M' },
+                { sym: '💎', letter: 'P' }
+            ];
+
+            const puzzles = [
+                { symbols: ['⭐', '🌙', '☀️'], answer: 'KOD', solved: false },
+                { symbols: ['🍎', '🚀', '🎈', '🐱'], answer: 'IGRA', solved: false },
+                { symbols: ['🍀', '🐱', '💎', '🐱'], answer: 'MAPA', solved: false }
+            ];
+
+            board.innerHTML = `
+                <div class="max-w-3xl mx-auto">
+                    <!-- Tablica tajnih znakova -->
+                    <div class="bg-indigo-50 border-3 border-indigo-200 rounded-3xl p-4 mb-6">
+                        <h4 class="font-black text-center text-indigo-800 mb-3">🔑 Tablica tajnih znakova:</h4>
+                        <div class="grid grid-cols-3 sm:grid-cols-9 gap-2">
+                            ${legend.map(item => `
+                                <div class="bg-white rounded-2xl p-2 text-center border-2 border-indigo-100 shadow-sm">
+                                    <div class="text-2xl sm:text-3xl">${item.sym}</div>
+                                    <div class="font-black text-lg text-indigo-700 mt-1">${item.letter}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- 3 šifrirane riječi -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        ${puzzles.map((p, idx) => `
+                            <div id="cipherCard_${idx}" class="bg-slate-50 border-2 border-slate-200 rounded-3xl p-5 text-center flex flex-col justify-between">
+                                <span class="text-xs font-black text-indigo-600 uppercase mb-2">Tajna riječ #${idx + 1}</span>
+                                <div class="flex justify-center gap-2 text-3xl sm:text-4xl my-3 bg-white py-3 rounded-2xl border border-slate-200">
+                                    ${p.symbols.map(s => `<span>${s}</span>`).join('')}
+                                </div>
+                                <div class="space-y-2 mt-2">
+                                    <input id="cipherInp_${idx}" type="text" placeholder="Upiši riječ..." 
+                                        class="w-full text-center font-black text-xl uppercase py-2 px-3 rounded-2xl border-2 border-slate-300 focus:outline-none focus:border-indigo-500">
+                                    <button id="cipherBtn_${idx}" onclick="checkCipher(${idx})" class="w-full bubble-btn bg-indigo-500 hover:bg-indigo-600 text-white font-black py-2.5 rounded-2xl">
+                                        Otključaj 🔓
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            window.checkCipher = (idx) => {
+                const inp = document.getElementById(`cipherInp_${idx}`);
+                const btn = document.getElementById(`cipherBtn_${idx}`);
+                const card = document.getElementById(`cipherCard_${idx}`);
+                const val = inp.value.trim().toUpperCase();
+
+                if (val === puzzles[idx].answer) {
+                    puzzles[idx].solved = true;
+                    inp.disabled = true;
+                    btn.disabled = true;
+                    btn.textContent = 'Otključano! ✅';
+                    btn.className = 'w-full bg-emerald-500 text-white font-black py-2.5 rounded-2xl';
+                    card.classList.add('bg-emerald-50', 'border-emerald-300');
+                    playSound('success');
+
+                    if (puzzles.every(p => p.solved)) {
+                        setTimeout(() => completeGame(8, 'Dešifrirao/la si sve tajne poruke! Sjajan detektivski posao!'), 300);
+                    }
+                } else {
+                    playSound('error');
+                    inp.classList.add('border-rose-500', 'bg-rose-50');
+                    setTimeout(() => inp.classList.remove('border-rose-500', 'bg-rose-50'), 700);
+                }
+            };
+        }
+
+        /* ==========================================================================
+           IGRA 10: KVIZ BRZIH ZAGONETKI ("TKO SAM JA?")
+           ========================================================================== */
+        function renderGame10_Riddles(board) {
+            const riddles = [
+                {
+                    text: 'Repić imam, ali sir ne jedem. Po stolu šetam i strelicu po ekranu vodim. Tko sam ja?',
+                    options: [
+                        { label: 'Računalni miš', emoji: '🖱️', correct: true },
+                        { label: 'Zvučnik', emoji: '🔊', correct: false },
+                        { label: 'Pisač', emoji: '🖨️', correct: false }
+                    ]
+                },
+                {
+                    text: 'Puno malih tipki na sebi nosim. Kad me prstima stisneš, slova i brojke na ekran donosim. Tko sam ja?',
+                    options: [
+                        { label: 'Ekran', emoji: '🖥️', correct: false },
+                        { label: 'Tipkovnica', emoji: '⌨️', correct: true },
+                        { label: 'Mapa', emoji: '📁', correct: false }
+                    ]
+                },
+                {
+                    text: 'Na televizor jako sličim, ali na stolu stojim. Sve tvoje crteže, slova i igre ponosno pokazujem. Tko sam ja?',
+                    options: [
+                        { label: 'Pisač', emoji: '🖨️', correct: false },
+                        { label: 'Miš', emoji: '🖱️', correct: false },
+                        { label: 'Ekran (Monitor)', emoji: '🖥️', correct: true }
+                    ]
+                },
+                {
+                    text: 'Bijeli papir u mene staviš, a ja ti tvoj najljepši crtež u boji na papir prenesem. Tko sam ja?',
+                    options: [
+                        { label: 'Pisač', emoji: '🖨️', correct: true },
+                        { label: 'Tipkovnica', emoji: '⌨️', correct: false },
+                        { label: 'Slušalice', emoji: '🎧', correct: false }
+                    ]
+                }
+            ];
+
+            let rIdx = 0;
+
+            function render() {
+                const r = riddles[rIdx];
+                board.innerHTML = `
+                    <div class="max-w-2xl mx-auto text-center">
+                        <div class="inline-block bg-teal-100 text-teal-800 font-black px-4 py-1 rounded-full text-sm mb-4">
+                            Zagonetka ${rIdx + 1} od ${riddles.length}
+                        </div>
+
+                        <div class="bg-gradient-to-br from-sky-50 to-indigo-50 border-3 border-sky-200 rounded-3xl p-6 sm:p-8 mb-6 shadow-sm">
+                            <div class="text-4xl mb-3">🤔💭</div>
+                            <p class="text-xl sm:text-2xl font-black text-slate-800 leading-relaxed">
+                                "${r.text}"
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            ${r.options.map((opt, idx) => `
+                                <button onclick="answerRiddle(${idx})" class="bubble-btn bg-white hover:bg-teal-50 border-3 border-slate-200 hover:border-teal-400 rounded-3xl p-5 flex flex-col items-center gap-2 transition">
+                                    <span class="text-5xl">${opt.emoji}</span>
+                                    <span class="font-black text-lg text-slate-800">${opt.label}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            window.answerRiddle = (idx) => {
+                const chosen = riddles[rIdx].options[idx];
+                if (chosen.correct) {
+                    playSound('success');
+                    if (rIdx < riddles.length - 1) {
+                        rIdx++;
+                        render();
+                    } else {
+                        completeGame(9, 'Riješio/la si sve zagonetke "Tko sam ja?" bez greške!');
+                    }
+                } else {
+                    playSound('error');
+                }
+            };
+
+            render();
+        }
+
+        // Pokretanje aplikacije nakon učitavanja stranice
+        window.onload = initApp;
+    </script>
+</body>
+</html>
