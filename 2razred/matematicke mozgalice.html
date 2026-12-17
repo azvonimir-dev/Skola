@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matematičke mozgalice - 2. razred</title>
+    <!-- Učitavanje Google Fonta Nunito s podrškom za hrvatske dijakritičke znakove (latin-ext) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap&subset=latin-ext" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 50%, #fce7f3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animacija za gumbe i kartice */
+        .bounce-btn {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+        }
+        .bounce-btn:hover:not(:disabled) {
+            transform: translateY(-4px) scale(1.02);
+        }
+        .bounce-btn:active:not(:disabled) {
+            transform: translateY(2px) scale(0.98);
+        }
+
+        /* Animacija ulaza ekrana */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(15px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Animacija za točan odgovor */
+        @keyframes pulseSuccess {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        .animate-success {
+            animation: pulseSuccess 0.5s ease-in-out;
+        }
+
+        /* Animacija za netočan odgovor */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Lebdeća animacija za emoji ikone */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Platno za konfete */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6 text-slate-800 selection:bg-amber-200">
+
+    <!-- Platno za animaciju konfeta -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Gumb za zvuk u gornjem desnom kutu -->
+    <button id="sound-toggle" class="fixed top-4 right-4 z-40 bg-white/90 backdrop-blur border-2 border-sky-200 text-sky-700 font-extrabold px-4 py-2 rounded-full shadow-md hover:bg-sky-50 bounce-btn flex items-center gap-2 text-sm sm:text-base" title="Uključi ili isključi zvuk">
+        <span id="sound-icon">🔊</span>
+        <span class="hidden sm:inline" id="sound-text">Zvuk uključen</span>
+    </button>
+
+    <!-- Glavni kontejner aplikacije -->
+    <main class="w-full max-w-3xl relative z-10">
+
+        <!-- 1. POČETNI ZASLON -->
+        <section id="start-screen" class="bg-white/95 backdrop-blur rounded-[2rem] shadow-2xl border-4 border-white p-6 sm:p-10 text-center animate-pop-in">
+            <div class="inline-flex items-center justify-center gap-3 text-5xl sm:text-6xl mb-4 animate-float">
+                <span>🧩</span>
+                <span>🤖</span>
+                <span>⭐</span>
+            </div>
+            <div class="inline-block bg-sky-100 text-sky-700 font-extrabold px-4 py-1.5 rounded-full text-sm sm:text-base mb-4 uppercase tracking-wider">
+                Informatika • 2. razred
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black text-indigo-700 mb-4 leading-tight">
+                Matematičke mozgalice
+            </h1>
+            <p class="text-lg sm:text-xl text-slate-600 font-semibold max-w-xl mx-auto mb-8 leading-relaxed">
+                Pripremi svoj pametni mozak! Čeka te <span class="text-amber-600 font-extrabold">15 zabavnih zagonetki</span>, nizova i trik pitanja. Razmisli dobro, sakupi što više zvjezdica i postani pravi mali programer-logičar!
+            </p>
+
+            <!-- Kratke značajke -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto mb-8">
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
+                    <div class="text-2xl sm:text-3xl mb-1">🎯</div>
+                    <div class="text-xs sm:text-sm font-extrabold text-amber-800">15 pitanja</div>
+                </div>
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+                    <div class="text-2xl sm:text-3xl mb-1">💡</div>
+                    <div class="text-xs sm:text-sm font-extrabold text-emerald-800">Objašnjenja</div>
+                </div>
+                <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-3">
+                    <div class="text-2xl sm:text-3xl mb-1">🏆</div>
+                    <div class="text-xs sm:text-sm font-extrabold text-purple-800">Zvjezdice</div>
+                </div>
+            </div>
+
+            <button id="start-btn" class="bounce-btn bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white text-2xl sm:text-3xl font-black px-10 py-5 rounded-3xl shadow-xl shadow-indigo-200 border-b-8 border-indigo-700 w-full sm:w-auto">
+                🚀 Kreni!
+            </button>
+        </section>
+
+        <!-- 2. ZASLON KVIZA -->
+        <section id="quiz-screen" class="hidden">
+            <!-- Gornja traka: Napredak i bodovi -->
+            <div class="bg-white/90 backdrop-blur rounded-3xl shadow-lg border-2 border-white p-4 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span id="question-counter" class="font-extrabold text-indigo-700 text-base sm:text-lg bg-indigo-50 px-4 py-1.5 rounded-full">
+                        Pitanje 1 od 15
+                    </span>
+                    <span class="font-extrabold text-amber-600 text-base sm:text-lg bg-amber-50 px-4 py-1.5 rounded-full flex items-center gap-1.5">
+                        <span>⭐</span>
+                        <span id="score-display">0</span>
+                    </span>
+                </div>
+                <!-- Traka napretka -->
+                <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden p-0.5">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-500 rounded-full transition-all duration-500" style="width: 6.66%;"></div>
+                </div>
+            </div>
+
+            <!-- Kartica pitanja -->
+            <div id="question-card" class="bg-white/95 backdrop-blur rounded-[2rem] shadow-2xl border-4 border-white p-6 sm:p-8 animate-pop-in">
+                <!-- Kategorija i emoji -->
+                <div class="flex items-center justify-between mb-4">
+                    <span id="category-badge" class="bg-sky-100 text-sky-700 font-extrabold text-xs sm:text-sm px-3.5 py-1.5 rounded-full uppercase tracking-wide">
+                        Brojevni niz
+                    </span>
+                    <span id="question-emoji" class="text-4xl sm:text-5xl animate-float">🔢</span>
+                </div>
+
+                <!-- Tekst pitanja -->
+                <h2 id="question-text" class="text-xl sm:text-3xl font-extrabold text-slate-800 leading-snug mb-6">
+                    Učitavanje pitanja...
+                </h2>
+
+                <!-- Vizualni dodatak (npr. niz brojeva ili kartice) -->
+                <div id="visual-helper" class="hidden flex-wrap items-center justify-center gap-2 sm:gap-3 mb-6 p-4 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200"></div>
+
+                <!-- Ponuđeni odgovori -->
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6">
+                    <!-- Dinamički generirani gumbi -->
+                </div>
+
+                <!-- Povratna informacija i objašnjenje -->
+                <div id="feedback-box" class="hidden rounded-2xl p-5 border-2 mb-5 transition-all">
+                    <div class="flex items-start gap-3">
+                        <span id="feedback-emoji" class="text-3xl sm:text-4xl">🎉</span>
+                        <div>
+                            <h3 id="feedback-title" class="font-black text-lg sm:text-xl mb-1">Bravo!</h3>
+                            <p id="feedback-explanation" class="text-base sm:text-lg font-semibold leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gumb za sljedeće pitanje -->
+                <div class="flex justify-end">
+                    <button id="next-btn" class="hidden bounce-btn bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-lg sm:text-xl px-8 py-4 rounded-2xl shadow-lg border-b-4 border-emerald-700 w-full sm:w-auto">
+                        Sljedeće pitanje ➡️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ZAVRŠNI ZASLON -->
+        <section id="result-screen" class="hidden bg-white/95 backdrop-blur rounded-[2rem] shadow-2xl border-4 border-white p-6 sm:p-10 text-center animate-pop-in">
+            <div id="result-trophy" class="text-7xl sm:text-8xl mb-3 animate-float">🏆</div>
+            <h2 id="result-title" class="text-3xl sm:text-5xl font-black text-indigo-700 mb-3">
+                Svaka čast!
+            </h2>
+            <p id="result-message" class="text-lg sm:text-xl text-slate-600 font-bold max-w-lg mx-auto mb-6">
+                Odlično si riješio sve matematičke mozgalice!
+            </p>
+
+            <!-- Osvojeni rezultat -->
+            <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-4 border-amber-200 rounded-3xl p-6 max-w-sm mx-auto mb-8">
+                <div class="text-sm font-extrabold text-amber-700 uppercase tracking-wider mb-1">Tvoj rezultat</div>
+                <div class="text-5xl font-black text-amber-600 mb-2">
+                    <span id="final-score">0</span> / 15
+                </div>
+                <div id="stars-row" class="text-3xl sm:text-4xl tracking-widest">
+                    ⭐⭐⭐⭐⭐
+                </div>
+            </div>
+
+            <button id="restart-btn" class="bounce-btn bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-500 text-white text-xl sm:text-2xl font-black px-10 py-5 rounded-3xl shadow-xl border-b-8 border-indigo-700 w-full sm:w-auto">
+                🔄 Igraj ponovno
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Podnožje -->
+    <footer class="mt-6 text-center text-slate-500 font-bold text-xs sm:text-sm">
+        Izrađeno za nastavu Informatike • 2. razred osnovne škole 🧠✨
+    </footer>
+
+    <script>
+        /**
+         * Baza od 15 raznolikih matematičko-logičkih mozgalica za 2. razred OŠ
+         */
+        const quizData = [
+            {
+                category: "Brojevni niz",
+                emoji: "🔢",
+                question: "Koji broj nedostaje u ovom nizu?",
+                visual: ["2", "4", "6", "8", "❓"],
+                options: ["9", "10", "12", "11"],
+                correctIndex: 1,
+                explanation: "Svaki sljedeći broj veći je za 2 (zbrajamo parne brojeve). Budući da je 8 + 2 = 10, točan odgovor je 10!"
+            },
+            {
+                category: "Trik pitanje",
+                emoji: "👨‍👩‍👧‍👦",
+                question: "Ana ima 3 sestre i 1 brata. Koliko ukupno djece ima u Aninoj obitelji?",
+                visual: null,
+                options: ["4 djece", "3 djece", "5 djece", "6 djece"],
+                correctIndex: 2,
+                explanation: "Pazi na trik! Ne smijemo zaboraviti Anu. Imamo: 3 sestre + 1 brat + Ana = ukupno 5 djece!"
+            },
+            {
+                category: "Logičko oduzimanje",
+                emoji: "🍬",
+                question: "Imam 15 bombona. Dam 4 bombona Marku i 3 bombona Ani. Koliko mi je bombona ostalo?",
+                visual: null,
+                options: ["8 bombona", "7 bombona", "9 bombona", "11 bombona"],
+                correctIndex: 0,
+                explanation: "Prvo zbrojimo podijeljene bombone: 4 + 3 = 7. Zatim ih oduzmemo od 15: 15 - 7 = 8 bombona!"
+            },
+            {
+                category: "Životinjske noge",
+                emoji: "🐔",
+                question: "U dvorištu su 2 kokoši i 1 mačka. Koliko ukupno nogu imaju sve tri životinje zajedno?",
+                visual: ["🐔", "🐔", "🐱"],
+                options: ["6 nogu", "8 nogu", "10 nogu", "12 nogu"],
+                correctIndex: 1,
+                explanation: "Jedna kokoš ima 2 noge, pa 2 kokoši imaju 4 noge. Mačka ima 4 noge. Zajedno: 4 + 4 = 8 nogu!"
+            },
+            {
+                category: "Dani u tjednu",
+                emoji: "📅",
+                question: "Ako je danas utorak, koji će dan biti za 3 dana?",
+                visual: null,
+                options: ["Četvrtak", "Petak", "Subota", "Srijeda"],
+                correctIndex: 1,
+                explanation: "Brojimo od utorka: 1. dan je srijeda, 2. dan je četvrtak, a 3. dan je petak!"
+            },
+            {
+                category: "Novčići (euri)",
+                emoji: "🪙",
+                question: "Luka ima jednu novčanicu od 5 €, jednu kovanicu od 2 € i jednu kovanicu od 1 €. Koliko ukupno eura ima?",
+                visual: ["5 €", "+", "2 €", "+", "1 €"],
+                options: ["7 €", "8 €", "9 €", "6 €"],
+                correctIndex: 1,
+                explanation: "Zbrojimo sav novac: 5 + 2 + 1 = 8 eura. Luka može kupiti lijepu slikovnicu!"
+            },
+            {
+                category: "Uspoređivanje visine",
+                emoji: "📏",
+                question: "Marko je viši od Ivana, a Ivan je viši od Petra. Tko je od njih trojice najviši?",
+                visual: null,
+                options: ["Ivan", "Petar", "Marko", "Svi su jednaki"],
+                correctIndex: 2,
+                explanation: "Poredajmo ih od najvišeg do najnižeg: Marko → Ivan → Petar. Dakle, Marko je najviši!"
+            },
+            {
+                category: "Brojevni niz unatrag",
+                emoji: "🚀",
+                question: "Robot odbrojava unatrag po 5. Koji broj dolazi na mjesto upitnika?",
+                visual: ["30", "25", "20", "15", "❓"],
+                options: ["5", "12", "10", "11"],
+                correctIndex: 2,
+                explanation: "Svaki sljedeći broj manji je za 5. Oduzmemo 5 od 15: 15 - 5 = 10!"
+            },
+            {
+                category: "Zagonetka s jabukama",
+                emoji: "🍎",
+                question: "U košari je 5 jabuka. Uzmeš 2 jabuke sebi. Koliko jabuka TI sada imaš?",
+                visual: null,
+                options: ["3 jabuke", "2 jabuke", "5 jabuka", "7 jabuka"],
+                correctIndex: 1,
+                explanation: "Pitanje pita koliko jabuka TI imaš! U košari su ostale 3, ali ti u rukama imaš one 2 koje si uzeo!"
+            },
+            {
+                category: "Parni i neparni brojevi",
+                emoji: "⚖️",
+                question: "Koji je zbroj najvećeg jednoznamenkastog parnog broja i broja 10?",
+                visual: null,
+                options: ["19", "18", "16", "20"],
+                correctIndex: 1,
+                explanation: "Najveći jednoznamenkasti parni broj je 8. Kada zbrojimo 8 + 10, dobijemo 18!"
+            },
+            {
+                category: "Zagonetka s godinama",
+                emoji: "🎂",
+                question: "Maja danas ima 8 godina. Koliko će godina imati njezina sestra koja je 3 godine mlađa?",
+                visual: null,
+                options: ["11 godina", "6 godina", "5 godina", "4 godine"],
+                correctIndex: 2,
+                explanation: "Mlađa sestra ima manje godina, pa oduzimamo: 8 - 3 = 5 godina!"
+            },
+            {
+                category: "Trik s težinom",
+                emoji: "🪶",
+                question: "Što je teže: 1 kilogram željeza ili 1 kilogram perja?",
+                visual: ["1 kg ⚙️", "vs", "1 kg 🪶"],
+                options: ["1 kg željeza", "1 kg perja", "Jednako su teški", "Ne može se izmjeriti"],
+                correctIndex: 2,
+                explanation: "Stari dobar trik! I željezo i perje imaju masu od točno 1 kilogram, pa su potpuno jednako teški!"
+            },
+            {
+                category: "Brojevni uzorak",
+                emoji: "🧱",
+                question: "Koji broj nedostaje da bi oba zbroja u paru bila jednaka?",
+                visual: ["10 + 5 = 15", "9 + ❓ = 15"],
+                options: ["4", "5", "6", "7"],
+                correctIndex: 2,
+                explanation: "Tražimo broj koji s 9 daje 15. Budući da je 15 - 9 = 6, odgovor je broj 6!"
+            },
+            {
+                category: "Sati na satu",
+                emoji: "⏰",
+                question: "Crtani film počinje u 10 sati i traje točno 1 sat. U koliko će sati završiti?",
+                visual: null,
+                options: ["U 9 sati", "U 11 sati", "U 12 sati", "U 10 sati"],
+                correctIndex: 1,
+                explanation: "Kada na 10 sati dodamo 1 sat trajanja (10 + 1 = 11), crtani film završava u 11 sati!"
+            },
+            {
+                category: "Logički poredak",
+                emoji: "🏃",
+                question: "U utrci si prestigao trkača koji je bio na 2. mjestu. Na kojem si ti sada mjestu?",
+                visual: ["🥇 1.", "🥈 2.", "🥉 3."],
+                options: ["Na 1. mjestu", "Na 2. mjestu", "Na 3. mjestu", "Na 4. mjestu"],
+                correctIndex: 1,
+                explanation: "Ako prestigneš osobu na 2. mjestu, ti zauzimaš njezino mjesto – sada si ti na 2. mjestu!"
+            }
+        ];
+
+        // Varijable stanja igre
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let soundEnabled = true;
+        let answerLocked = false;
+
+        // DOM elementi
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const soundToggle = document.getElementById('sound-toggle');
+        const soundIcon = document.getElementById('sound-icon');
+        const soundText = document.getElementById('sound-text');
+
+        const questionCounter = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressBar = document.getElementById('progress-bar');
+        const categoryBadge = document.getElementById('category-badge');
+        const questionEmoji = document.getElementById('question-emoji');
+        const questionText = document.getElementById('question-text');
+        const visualHelper = document.getElementById('visual-helper');
+        const optionsContainer = document.getElementById('options-container');
+        const questionCard = document.getElementById('question-card');
+
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackEmoji = document.getElementById('feedback-emoji');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackExplanation = document.getElementById('feedback-explanation');
+
+        const resultTrophy = document.getElementById('result-trophy');
+        const resultTitle = document.getElementById('result-title');
+        const resultMessage = document.getElementById('result-message');
+        const finalScore = document.getElementById('final-score');
+        const starsRow = document.getElementById('stars-row');
+
+        // Web Audio API za jednostavne, vesele zvučne efekte
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+        }
+
+        function playTone(freq, duration, type = 'sine', delay = 0) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+            gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + delay);
+            osc.stop(audioCtx.currentTime + delay + duration);
+        }
+
+        function playCorrectSound() {
+            playTone(523.25, 0.15, 'triangle', 0);     // C5
+            playTone(659.25, 0.15, 'triangle', 0.1);   // E5
+            playTone(783.99, 0.3, 'triangle', 0.2);    // G5
+        }
+
+        function playWrongSound() {
+            playTone(300, 0.18, 'sawtooth', 0);
+            playTone(230, 0.25, 'sawtooth', 0.14);
+        }
+
+        function playVictorySound() {
+            playTone(523.25, 0.18, 'triangle', 0);
+            playTone(659.25, 0.18, 'triangle', 0.12);
+            playTone(783.99, 0.18, 'triangle', 0.24);
+            playTone(1046.5, 0.45, 'triangle', 0.36);
+        }
+
+        // Uključivanje / isključivanje zvuka
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+            soundText.textContent = soundEnabled ? 'Zvuk uključen' : 'Zvuk isključen';
+        });
+
+        // Pokretanje igre
+        startBtn.addEventListener('click', () => {
+            initAudio();
+            playTone(587.33, 0.12, 'triangle', 0);
+            currentQuestionIndex = 0;
+            score = 0;
+            scoreDisplay.textContent = '0';
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            loadQuestion();
+        });
+
+        // Učitavanje trenutnog pitanja
+        function loadQuestion() {
+            answerLocked = false;
+            const q = quizData[currentQuestionIndex];
+
+            // Ponovno pokreni animaciju kartice
+            questionCard.classList.remove('animate-pop-in');
+            void questionCard.offsetWidth;
+            questionCard.classList.add('animate-pop-in');
+
+            // Ažuriraj traku napretka i brojač
+            questionCounter.textContent = `Pitanje ${currentQuestionIndex + 1} od ${quizData.length}`;
+            const progressPercent = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Postavi sadržaj pitanja
+            categoryBadge.textContent = q.category;
+            questionEmoji.textContent = q.emoji;
+            questionText.textContent = q.question;
+
+            // Vizualni dodatak (kartice s brojevima ili emojijima)
+            visualHelper.innerHTML = '';
+            if (q.visual && q.visual.length > 0) {
+                visualHelper.classList.remove('hidden');
+                visualHelper.classList.add('flex');
+                q.visual.forEach(item => {
+                    const chip = document.createElement('span');
+                    chip.className = 'bg-white border-2 border-indigo-200 text-indigo-800 font-black text-xl sm:text-2xl px-4 py-2 rounded-2xl shadow-sm';
+                    chip.textContent = item;
+                    visualHelper.appendChild(chip);
+                });
+            } else {
+                visualHelper.classList.add('hidden');
+                visualHelper.classList.remove('flex');
+            }
+
+            // Sakrij prethodnu povratnu informaciju i gumb za dalje
+            feedbackBox.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            // Generiraj gumbe s odgovorima
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            const colorSchemes = [
+                'bg-sky-50 border-sky-300 text-sky-900 hover:bg-sky-100',
+                'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100',
+                'bg-pink-50 border-pink-300 text-pink-900 hover:bg-pink-100',
+                'bg-purple-50 border-purple-300 text-purple-900 hover:bg-purple-100'
+            ];
+
+            q.options.forEach((optionText, index) => {
+                const btn = document.createElement('button');
+                btn.className = `bounce-btn flex items-center gap-3 w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-b-4 font-extrabold text-lg sm:text-xl shadow-sm ${colorSchemes[index % 4]}`;
+                btn.innerHTML = `
+                    <span class="flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/90 flex items-center justify-center font-black text-base sm:text-lg shadow-inner">${letters[index]}</span>
+                    <span class="flex-1">${optionText}</span>
+                `;
+                btn.addEventListener('click', () => handleAnswer(index, btn));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // Obrada odabranog odgovora
+        function handleAnswer(selectedIndex, selectedBtn) {
+            if (answerLocked) return;
+            answerLocked = true;
+
+            const q = quizData[currentQuestionIndex];
+            const isCorrect = selectedIndex === q.correctIndex;
+            const allButtons = optionsContainer.querySelectorAll('button');
+
+            // Onemogući sve gumbe nakon odgovora
+            allButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('bounce-btn');
+                if (idx === q.correctIndex) {
+                    btn.className = 'flex items-center gap-3 w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-b-4 font-extrabold text-lg sm:text-xl bg-emerald-100 border-emerald-500 text-emerald-900 shadow-md';
+                    btn.innerHTML += '<span class="text-2xl">✅</span>';
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.className = 'flex items-center gap-3 w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-b-4 font-extrabold text-lg sm:text-xl bg-rose-100 border-rose-500 text-rose-900 shadow-md animate-shake';
+                    btn.innerHTML += '<span class="text-2xl">❌</span>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            // Prikaži objašnjenje
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900', 'animate-success');
+
+            if (isCorrect) {
+                score++;
+                scoreDisplay.textContent = score;
+                playCorrectSound();
+                launchConfetti(45);
+
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'animate-success');
+                feedbackEmoji.textContent = '🎉';
+                feedbackTitle.textContent = 'Točno! Bravo!';
+            } else {
+                playWrongSound();
+                feedbackBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+                feedbackEmoji.textContent = '💡';
+                feedbackTitle.textContent = 'Ups, nije točno – ali super pokušaj!';
+            }
+
+            feedbackExplanation.textContent = q.explanation;
+
+            // Prikaži gumb za sljedeće pitanje ili završetak
+            nextBtn.textContent = currentQuestionIndex === quizData.length - 1
+                ? 'Prikaži rezultat 🏆'
+                : 'Sljedeće pitanje ➡️';
+            nextBtn.classList.remove('hidden');
+        }
+
+        // Prelazak na sljedeće pitanje
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        // Prikaz završnog zaslona
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            finalScore.textContent = score;
+
+            playVictorySound();
+            launchConfetti(100);
+
+            if (score >= 13) {
+                resultTrophy.textContent = '🏆';
+                resultTitle.textContent = 'Fantastično! Pravi si genijalac!';
+                resultMessage.textContent = 'Nevjerojatno dobro razmišljaš! Sve mozgalice rješavaš s lakoćom!';
+                starsRow.textContent = '⭐⭐⭐⭐⭐';
+            } else if (score >= 10) {
+                resultTrophy.textContent = '🥇';
+                resultTitle.textContent = 'Odličan rezultat!';
+                resultMessage.textContent = 'Jako si pametan i vješt u rješavanju zadataka. Samo tako nastavi!';
+                starsRow.textContent = '⭐⭐⭐⭐☆';
+            } else if (score >= 6) {
+                resultTrophy.textContent = '🥈';
+                resultTitle.textContent = 'Dobar posao!';
+                resultMessage.textContent = 'Dobro ti ide! Uz još malo vježbe bit ćeš pravi majstor mozgalica.';
+                starsRow.textContent = '⭐⭐⭐☆☆';
+            } else {
+                resultTrophy.textContent = '🌟';
+                resultTitle.textContent = 'Super trud!';
+                resultMessage.textContent = 'Svaka vježba čini naš mozak jačim. Pokušaj ponovno i osvoji još više zvjezdica!';
+                starsRow.textContent = '⭐⭐☆☆☆';
+            }
+        }
+
+        // Ponovno pokretanje igre
+        restartBtn.addEventListener('click', () => {
+            currentQuestionIndex = 0;
+            score = 0;
+            scoreDisplay.textContent = '0';
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            loadQuestion();
+        });
+
+        /**
+         * Lagana animacija konfeta na <canvas> elementu
+         */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confettiPieces = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchConfetti(count = 50) {
+            const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+            for (let i = 0; i < count; i++) {
+                confettiPieces.push({
+                    x: Math.random() * canvas.width,
+                    y: -20 - Math.random() * 100,
+                    size: Math.random() * 8 + 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 4 + 2.5,
+                    speedX: Math.random() * 3 - 1.5,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 8 - 4
+                });
+            }
+            if (!animationFrameId) {
+                updateConfetti();
+            }
+        }
+
+        function updateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettiPieces.forEach((p, idx) => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rotation += p.rotationSpeed;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+
+                if (p.y > canvas.height + 20) {
+                    confettiPieces.splice(idx, 1);
+                }
+            });
+
+            if (confettiPieces.length > 0) {
+                animationFrameId = requestAnimationFrame(updateConfetti);
+            } else {
+                animationFrameId = null;
+            }
+        }
+    </script>
+</body>
+</html>
