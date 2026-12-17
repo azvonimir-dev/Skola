@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tajna abakusa i kartica – Informatika 4. razred</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts s punom podrškom za hrvatska slova (č, ć, ž, š, đ) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #fef3c7 100%);
+            min-height: 100vh;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', 'Nunito', 'Segoe UI', sans-serif;
+        }
+        /* Stilovi za binarne kartice */
+        .binary-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+        .binary-card.active {
+            background: linear-gradient(145deg, #f59e0b, #d97706);
+            color: white;
+            transform: translateY(-6px);
+            box-shadow: 0 12px 20px -5px rgba(217, 119, 6, 0.45);
+            border-color: #b45309;
+        }
+        .binary-card:not(.active) {
+            background: #ffffff;
+            color: #64748b;
+            border-color: #cbd5e1;
+        }
+        .binary-card:not(.active):hover {
+            border-color: #94a3b8;
+            transform: translateY(-2px);
+        }
+        /* Stilovi za kuglice na interaktivnom abakusu */
+        .abacus-bead {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .abacus-bead:hover {
+            filter: brightness(1.12);
+            transform: scale(1.06);
+        }
+        /* Animacija za konfete / pobjedu */
+        @keyframes floatBounce {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: floatBounce 2.5s ease-in-out infinite;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .confetti-piece {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-20">
+
+    <!-- Zaglavlje -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-sky-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center text-2xl shadow-md">
+                    🧮
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+                        Tajna abakusa i kartica
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500 font-semibold">
+                        Informatika · 4. razred · Detektivski radni listić (20 zadataka)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Napredak i bodovi -->
+            <div class="flex items-center gap-3 sm:gap-4 w-full sm:w-auto justify-between sm:justify-end">
+                <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
+                    <span class="text-lg">⭐</span>
+                    <span class="text-sm font-bold text-amber-800">Bodovi: <span id="score-display">0</span> / 20</span>
+                </div>
+                <button onclick="resetWorksheet()" class="text-xs sm:text-sm font-bold text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-3 py-1.5 rounded-xl border border-slate-200 hover:border-rose-200 transition cursor-pointer">
+                    🔄 Resetiraj
+                </button>
+            </div>
+        </div>
+        <!-- Traka napretka -->
+        <div class="w-full h-2 bg-sky-100">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-amber-500 transition-all duration-500" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Glavni sadržaj -->
+    <main class="max-w-4xl mx-auto px-4 pt-6 sm:pt-8 space-y-6">
+
+        <!-- Uvodna kartica za učenike -->
+        <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border-2 border-sky-200 relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 text-7xl opacity-10 pointer-events-none">🕵️</div>
+            <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+                <div class="w-16 h-16 shrink-0 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl">
+                    🔍
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-indigo-900 mb-1">Dobrodošli, mladi detektivi informatike!</h2>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Pred vama je <strong>20 zabavnih zadataka i zagonetki</strong> o abakusu, mjesnim vrijednostima, povijesti računarstva i binarnim karticama. 
+                        Pažljivo promatrajte brojeve, odgovore i male savjete — kroz <strong>svaki zadatak</strong> skriva se jedan isti <strong>tajni broj (glavni trag)</strong>! 
+                        Na kraju listića upišite taj tajni broj i osvojite detektivsku značku. Sretno!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Spremnik za svih 20 zadataka -->
+        <div id="tasks-container" class="space-y-6">
+            <!-- Zadaci se dinamički generiraju putem JavaScripta -->
+        </div>
+
+        <!-- Završna detektivska kartica -->
+        <section id="final-mystery" class="bg-gradient-to-br from-indigo-900 via-slate-900 to-sky-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-400 relative overflow-hidden">
+            <div class="text-center max-w-xl mx-auto relative z-10">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-amber-400 text-slate-900 text-4xl mb-4 shadow-lg animate-float">
+                    🕵️‍♂️
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-amber-300 mb-2">
+                    Završno detektivsko pitanje!
+                </h2>
+                <p class="text-sky-100 text-base sm:text-lg mb-6">
+                    Riješili ste zadatke o abakusu, povijesti računarstva i karticama. 
+                    Recite nam: <strong>koji se tajni broj (glavni trag) provlačio kroz svih 20 zadataka?</strong>
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-4">
+                    <input 
+                        type="number" 
+                        id="final-clue-input" 
+                        placeholder="Upiši tajni broj..." 
+                        class="w-full sm:w-56 text-center text-2xl font-extrabold text-slate-900 bg-white rounded-2xl px-4 py-3 border-4 border-amber-300 focus:outline-none focus:ring-4 focus:ring-amber-400/50"
+                        onkeydown="if(event.key==='Enter') checkFinalClue()"
+                    >
+                    <button 
+                        onclick="checkFinalClue()" 
+                        class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-900 font-extrabold text-lg shadow-lg transition transform active:scale-95 cursor-pointer"
+                    >
+                        🔓 Otključaj tajnu!
+                    </button>
+                </div>
+
+                <div id="final-feedback" class="hidden mt-4 p-4 rounded-2xl text-base font-bold"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Podnožje -->
+    <footer class="max-w-4xl mx-auto px-4 mt-10 text-center text-slate-500 text-xs sm:text-sm">
+        <p>Interaktivni radni listić za nastavu informatike u 4. razredu osnovne škole · Izrađeno za računala, tablete i pametne ploče.</p>
+    </footer>
+
+    <script>
+        // Podaci za 20 zadataka (svaki suptilno sadrži broj 67 kao trag)
+        const tasksData = [
+            {
+                id: 1,
+                category: "🏛️ Povijest računarstva",
+                type: "mcq",
+                title: "Prva računska naprava",
+                question: "U školskom muzeju nalazi se vitrina broj <strong>67</strong> s najstarijom računskom napravom od drva i kuglica. Kako se ona zove?",
+                options: ["Kalkulator", "Abakus", "Tiskarski stroj", "Monitor"],
+                correct: 1,
+                feedbackOk: "Točno! Abakus se koristi tisućama godina, a vitrina broj 67 čuva pravi dragulj!",
+                feedbackHint: "Pokušaj ponovno! Pogledaj naziv našeg listića – radi se o drvenoj napravi s kuglicama."
+            },
+            {
+                id: 2,
+                category: "🔢 Mjesna vrijednost",
+                type: "input",
+                inputType: "number",
+                title: "Jedinice i desetice",
+                question: "Koliki je broj ako ima <strong>6 desetica</strong> i <strong>7 jedinica</strong>?",
+                placeholder: "Upiši broj",
+                correct: "67",
+                feedbackOk: "Bravo! 6 desetica (60) + 7 jedinica (7) = 67!",
+                feedbackHint: "Zbroji 60 + 7 i dobit ćeš točan broj."
+            },
+            {
+                id: 3,
+                category: "🧮 Interaktivni abakus",
+                type: "abacus_build",
+                title: "Složi broj na abakusu!",
+                question: "Klikni na kuglice kako bi na abakusu prikazao točno <strong>6 desetica</strong> (gornji red) i <strong>7 jedinica</strong> (donji red), odnosno broj <strong>67</strong>!",
+                targetT: 6,
+                targetO: 7,
+                feedbackOk: "Izvrsno! Na abakusu sada blista broj 67 – 6 desetica i 7 jedinica!",
+                feedbackHint: "Za broj 67 klikni 6 kuglica u redu desetica (D) i 7 kuglica u redu jedinica (J)."
+            },
+            {
+                id: 4,
+                category: "🃏 Binarne kartice",
+                type: "binary_build",
+                title: "Složi 67 pomoću kartica!",
+                question: "Okreni (klikni) binarne kartice tako da njihov zbroj bude točno <strong>67</strong>.",
+                cards: [64, 32, 16, 8, 4, 2, 1],
+                targetSum: 67,
+                feedbackOk: "Genijalno! 64 + 2 + 1 = 67! Upravo si otkrio binarni zapis broja 67 (1000011).",
+                feedbackHint: "Pokušaj prvo uključiti najveću karticu (64). Koliko ti još nedostaje do 67?"
+            },
+            {
+                id: 5,
+                category: "🧩 Zagonetka",
+                type: "mcq",
+                title: "Tko sam ja?",
+                question: "Imam žice, ali nisam gitara. Imam kuglice, ali nisam nakit. Ako na mene složiš 67, odmah znaš koliko je to desetica i jedinica. Tko sam ja?",
+                options: ["Abakus", "Tastatura", "Miš", "Šestar"],
+                correct: 0,
+                feedbackOk: "Točno! Abakus ima žice i kuglice pomoću kojih lako prikazujemo i broj 67!",
+                feedbackHint: "Promisli: što ima žice i kuglice i služi za računanje?"
+            },
+            {
+                id: 6,
+                category: "🔢 Mjesna vrijednost",
+                type: "mcq",
+                title: "Susjedi broja",
+                question: "U kutiji za kartice nalazi se broj <strong>67</strong>. Koja su njegova dva najbliža susjeda (prethodnik i sljedbenik)?",
+                options: ["65 i 66", "66 i 68", "68 i 69", "60 i 70"],
+                correct: 1,
+                feedbackOk: "Bravo! Broj prije 67 je 66, a odmah poslije njega je 68.",
+                feedbackHint: "Oduzmi 1 od 67 za prethodnika, a dodaj 1 za sljedbenika."
+            },
+            {
+                id: 7,
+                category: "🧮 Čitanje s abakusa",
+                type: "input",
+                inputType: "number",
+                title: "Koji je broj prikazan?",
+                question: "Promotri abakus na slici i upiši koji broj prikazuje:",
+                abacusRead: { t: 6, o: 7 },
+                placeholder: "Upiši broj",
+                correct: "67",
+                feedbackOk: "Odlično čitaš s abakusa! U redu desetica je 6, u jedinicama 7 – to je broj 67!",
+                feedbackHint: "Prebroji obojene kuglice u redu D (desetice) i u redu J (jedinice)."
+            },
+            {
+                id: 8,
+                category: "🃏 Igra s karticama",
+                type: "input",
+                inputType: "number",
+                title: "Zbroj na karticama",
+                question: "U igri s karticama Maja je izvukla kartice <strong>60</strong>, <strong>5</strong> i <strong>2</strong>. Koliki je njihov zbroj?",
+                placeholder: "Upiši zbroj",
+                correct: "67",
+                feedbackOk: "Točno! 60 + 5 + 2 = 67 bodova za Maju!",
+                feedbackHint: "Prvo zbroji 60 + 5, a zatim dodaj još 2."
+            },
+            {
+                id: 9,
+                category: "🏛️ Povijest računarstva",
+                type: "mcq",
+                title: "Znanje iz prošlosti",
+                question: "Na stranici <strong>67</strong> knjige o povijesti računala piše da su ljudi prije abakusa za brojanje najviše koristili:",
+                options: ["Prste i kamenčiće", "Pametne telefone", "CD-ove", "USB štapiće"],
+                correct: 0,
+                feedbackOk: "Tako je! Prsti, kamenčići i zarezi na drvu bili su prvi 'alati' za brojanje (i na stranici 67!).",
+                feedbackHint: "Sjeti se što su ljudi uvijek imali pri ruci u prirodi."
+            },
+            {
+                id: 10,
+                category: "🧩 Računalno razmišljanje",
+                type: "input",
+                inputType: "number",
+                title: "Pronađi pravilo u nizu",
+                question: "Nastavi matematički niz koji koristi računalo: <strong>59, 61, 63, 65, ___</strong>",
+                placeholder: "Sljedeći broj",
+                correct: "67",
+                feedbackOk: "Bravo, pravi si programer! Pravilo je '+2', pa iza 65 dolazi 67!",
+                feedbackHint: "Za koliko se svaki broj poveća u odnosu na prethodni? (59 → 61)"
+            },
+            {
+                id: 11,
+                category: "🃏 Binarne kartice",
+                type: "mcq",
+                title: "Dvije znamenke računala",
+                question: "Da bi računalo spremilo bilo koji broj, pa i tajanstveni broj <strong>67</strong>, ono koristi samo dvije znamenke. Koje su to?",
+                options: ["1 i 2", "0 i 1", "6 i 7", "0 i 9"],
+                correct: 1,
+                feedbackOk: "Točno! Binarni sustav koristi samo 0 (isključeno) i 1 (uključeno)!",
+                feedbackHint: "Binarni sustav znači 'dvojni' – kartica može biti okrenuta (1) ili skrivena (0)."
+            },
+            {
+                id: 12,
+                category: "🔢 Mjesna vrijednost",
+                type: "mcq",
+                title: "Što znači znamenka 6?",
+                question: "U broju <strong>67</strong>, koliku vrijednost ima znamenka <strong>6</strong>?",
+                options: ["6", "60", "600", "70"],
+                correct: 1,
+                feedbackOk: "Bravo! Znamenka 6 je na mjestu desetica pa vrijedi 60!",
+                feedbackHint: "Nalazi se na drugom mjestu zdesna – mjestu desetica."
+            },
+            {
+                id: 13,
+                category: "🧩 Računalno razmišljanje",
+                type: "input",
+                inputType: "number",
+                title: "Tajna šifra robota",
+                question: "Robot Bipo kreće s broja <strong>70</strong>. Njegova naredba kaže: <em>idi 3 koraka unatrag</em>. Na kojem se broju zaustavio?",
+                placeholder: "Upiši broj",
+                correct: "67",
+                feedbackOk: "Točno! 70 − 3 = 67! Robot je pronašao naš broj!",
+                feedbackHint: "Izračunaj 70 minus 3."
+            },
+            {
+                id: 14,
+                category: "🃏 Igra s karticama",
+                type: "mcq",
+                title: "Najveća kartica u igri",
+                question: "Na stolu su četiri kartice s brojevima: <strong>27</strong>, <strong>67</strong>, <strong>49</strong> i <strong>61</strong>. Koja je kartica NAJVEĆA?",
+                options: ["27", "67", "49", "61"],
+                correct: 1,
+                feedbackOk: "Tako je! Kartica 67 ima najviše desetica (6) i više jedinica od 61!",
+                feedbackHint: "Prvo usporedi desetice, a onda jedinice."
+            },
+            {
+                id: 15,
+                category: "🧮 Abakus izazov",
+                type: "input",
+                inputType: "number",
+                title: "Prenošenje kuglica",
+                question: "Na abakusu je složen broj <strong>57</strong>. Ako u redu desetica dodaš još <strong>1 kuglicu</strong>, koji će se broj sada prikazati?",
+                placeholder: "Upiši broj",
+                correct: "67",
+                feedbackOk: "Odlično! Jedna desetica više znači +10, pa 57 + 10 = 67!",
+                feedbackHint: "Dodaj 10 broju 57."
+            },
+            {
+                id: 16,
+                category: "🧩 Zagonetka",
+                type: "mcq",
+                title: "Paran ili neparan?",
+                question: "Promotri naš poznati broj <strong>67</strong>. Završava znamenkom 7. Je li broj 67 paran ili neparan?",
+                options: ["Paran broj", "Neparan broj"],
+                correct: 1,
+                feedbackOk: "Točno! Svi brojevi koji završavaju na 1, 3, 5, 7 ili 9 su neparni!",
+                feedbackHint: "Pokušaj podijeliti 7 kuglica na dva jednaka dijela. Ostane li jedna viška?"
+            },
+            {
+                id: 17,
+                category: "🏛️ Povijest računarstva",
+                type: "mcq",
+                title: "Tko je napravio mehanički kalkulator?",
+                question: "U 17. stoljeću (a mi ga danas spominjemo u zadatku s tragom <strong>67</strong>!), poznati matematičar Blaise Pascal izumio je napravu sa zupčanicima koja se zvala:",
+                options: ["Paskalina", "Tablet", "Abakusica", "Pametni sat"],
+                correct: 0,
+                feedbackOk: "Bravo! Paskalina je bio jedan od prvih mehaničkih strojeva za zbrajanje i oduzimanje!",
+                feedbackHint: "Naziv je dobila po svom izumitelju Blaiseu Pascalu."
+            },
+            {
+                id: 18,
+                category: "🃏 Binarne kartice",
+                type: "input",
+                inputType: "number",
+                title: "Koliko je to na karticama?",
+                question: "Luka je u igri okrenuo tri binarne kartice: <strong>64</strong>, <strong>2</strong> i <strong>1</strong>. Sve ostale kartice su okrenute licem prema dolje (vrijede 0). Koji broj je Luka prikazao?",
+                placeholder: "Upiši broj",
+                correct: "67",
+                feedbackOk: "Svaka čast! 64 + 2 + 1 = 67!",
+                feedbackHint: "Zbroji brojeve 64, 2 i 1."
+            },
+            {
+                id: 19,
+                category: "🧩 Računalno razmišljanje",
+                type: "mcq",
+                title: "Što je algoritam?",
+                question: "Da bismo složili broj <strong>67</strong> na abakusu, slijedimo točne korake: 1. pomakni 6 kuglica u deseticama, 2. pomakni 7 kuglica u jedinicama. Kako u informatici zovemo takav niz koraka?",
+                options: ["Algoritam", "Tipkovnica", "Zvučnik", "Mape"],
+                correct: 0,
+                feedbackOk: "Točno! Algoritam je jasan niz koraka za rješavanje nekog zadatka!",
+                feedbackHint: "To je važna riječ iz informatike koja počinje slovom A."
+            },
+            {
+                id: 20,
+                category: "🎉 Završni zadatak prije tajne",
+                type: "input",
+                inputType: "number",
+                title: "Posljednja provjera!",
+                question: "Ako od broja <strong>100</strong> oduzmeš <strong>33</strong>, dobit ćeš broj koji te vjerno pratio od prvog do dvadesetog zadatka. Koji je to broj?",
+                placeholder: "Upiši broj",
+                correct: "67",
+                feedbackOk: "Bravo! 100 − 33 = 67! Sada si potpuno spreman za završno detektivsko pitanje ispod!",
+                feedbackHint: "Izračunaj 100 − 30 (to je 70), pa oduzmi još 3."
+            }
+        ];
+
+        // Stanje riješenosti i interaktivnih elemenata
+        const solvedTasks = new Set();
+        const abacusState = {}; // { taskId: { t: 0, o: 0 } }
+        const binaryState = {}; // { taskId: Set([cardValues]) }
+
+        // Renderiranje svih zadataka
+        function renderTasks() {
+            const container = document.getElementById('tasks-container');
+            container.innerHTML = '';
+
+            tasksData.forEach((task) => {
+                const card = document.createElement('article');
+                card.id = `task-card-${task.id}`;
+                card.className = "bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-slate-200 transition-all duration-300";
+
+                let bodyHTML = '';
+
+                if (task.type === 'mcq') {
+                    const letters = ['A', 'B', 'C', 'D'];
+                    bodyHTML = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                            ${task.options.map((opt, idx) => `
+                                <button 
+                                    onclick="checkMCQ(${task.id}, ${idx}, this)"
+                                    data-task="${task.id}"
+                                    data-idx="${idx}"
+                                    class="mcq-btn-${task.id} flex items-center gap-3 text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 transition font-semibold text-slate-700 cursor-pointer"
+                                >
+                                    <span class="w-8 h-8 shrink-0 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-sm">${letters[idx]}</span>
+                                    <span>${opt}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    `;
+                } else if (task.type === 'input') {
+                    let abacusPreview = '';
+                    if (task.abacusRead) {
+                        abacusPreview = createStaticAbacusHTML(task.abacusRead.t, task.abacusRead.o);
+                    }
+                    bodyHTML = `
+                        ${abacusPreview}
+                        <div class="flex flex-wrap items-center gap-3 mt-4">
+                            <input 
+                                type="${task.inputType || 'text'}" 
+                                id="input-${task.id}" 
+                                placeholder="${task.placeholder || 'Odgovor...'}"
+                                class="w-40 sm:w-48 px-4 py-2.5 rounded-2xl border-2 border-slate-300 focus:border-sky-500 focus:outline-none text-lg font-bold text-slate-800"
+                                onkeydown="if(event.key==='Enter') checkInput(${task.id})"
+                            >
+                            <button 
+                                onclick="checkInput(${task.id})"
+                                class="px-5 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold shadow-sm transition active:scale-95 cursor-pointer"
+                            >
+                                Provjeri
+                            </button>
+                            <button 
+                                onclick="showSolution(${task.id})"
+                                class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm transition cursor-pointer"
+                            >
+                                Pokaži rješenje
+                            </button>
+                        </div>
+                    `;
+                } else if (task.type === 'abacus_build') {
+                    abacusState[task.id] = { t: 0, o: 0 };
+                    bodyHTML = `
+                        <div class="mt-4 bg-amber-50/70 rounded-2xl p-4 border-2 border-amber-200">
+                            <div id="abacus-interactive-${task.id}" class="space-y-4">
+                                ${createInteractiveAbacusHTML(task.id, 0, 0)}
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-amber-200">
+                                <div class="text-base font-extrabold text-amber-900">
+                                    Trenutni broj: <span id="abacus-val-${task.id}" class="text-2xl text-indigo-700 ml-1">0</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button 
+                                        onclick="checkAbacus(${task.id})"
+                                        class="px-5 py-2 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold shadow-sm transition active:scale-95 cursor-pointer"
+                                    >
+                                        Provjeri abakus
+                                    </button>
+                                    <button 
+                                        onclick="resetAbacus(${task.id})"
+                                        class="px-4 py-2 rounded-2xl bg-white hover:bg-slate-100 text-slate-600 font-bold text-sm border border-slate-200 cursor-pointer"
+                                    >
+                                        Očisti
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (task.type === 'binary_build') {
+                    binaryState[task.id] = new Set();
+                    bodyHTML = `
+                        <div class="mt-4 bg-indigo-50/70 rounded-2xl p-4 border-2 border-indigo-200">
+                            <div class="grid grid-cols-4 sm:grid-cols-7 gap-2 sm:gap-3">
+                                ${task.cards.map(val => `
+                                    <button 
+                                        onclick="toggleBinaryCard(${task.id}, ${val}, this)"
+                                        class="binary-card flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-2xl border-2 cursor-pointer"
+                                    >
+                                        <span class="text-xs font-bold opacity-75">bit</span>
+                                        <span class="text-xl sm:text-2xl font-extrabold my-1">${val}</span>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/10 card-state-label">0</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-indigo-200">
+                                <div class="text-base font-extrabold text-indigo-900">
+                                    Zbroj kartica: <span id="binary-sum-${task.id}" class="text-2xl text-amber-600 ml-1">0</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button 
+                                        onclick="checkBinary(${task.id})"
+                                        class="px-5 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-sm transition active:scale-95 cursor-pointer"
+                                    >
+                                        Provjeri kartice
+                                    </button>
+                                    <button 
+                                        onclick="showSolution(${task.id})"
+                                        class="px-4 py-2 rounded-2xl bg-white hover:bg-slate-100 text-slate-600 font-bold text-sm border border-slate-200 cursor-pointer"
+                                    >
+                                        Pomoć
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3 mb-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-sky-100 text-sky-800 font-extrabold text-xs">
+                                Zadatak ${task.id} / 20
+                            </span>
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">
+                                ${task.category}
+                            </span>
+                        </div>
+                        <span id="status-badge-${task.id}" class="text-lg opacity-40" title="Status zadatka">⚪</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-1">${task.title}</h3>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed">${task.question}</p>
+                    ${bodyHTML}
+                    <div id="feedback-${task.id}" class="hidden mt-4 p-3.5 rounded-2xl text-sm sm:text-base font-bold"></div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        // HTML za statični abakus (čitanje broja)
+        function createStaticAbacusHTML(tens, ones) {
+            const drawRow = (label, activeCount, colorClass) => {
+                let beads = '';
+                for (let i = 1; i <= 9; i++) {
+                    const isActive = i <= activeCount;
+                    beads += `<div class="w-6 h-6 sm:w-8 sm:h-8 rounded-full border-2 shadow-sm ${isActive ? colorClass + ' border-black/20' : 'bg-slate-200/70 border-slate-300'}"></div>`;
+                }
+                return `
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 font-extrabold text-slate-700 text-sm sm:text-base">${label}</span>
+                        <div class="flex-1 flex items-center gap-1.5 sm:gap-2 relative py-1">
+                            <div class="absolute left-0 right-0 h-1.5 bg-amber-800/40 rounded-full -z-0"></div>
+                            <div class="relative z-10 flex items-center gap-1.5 sm:gap-2">${beads}</div>
+                        </div>
+                        <span class="w-6 text-right font-bold text-slate-500 text-sm">${activeCount}</span>
+                    </div>
+                `;
+            };
+            return `
+                <div class="mt-4 bg-amber-50 border-4 border-amber-700/70 rounded-2xl p-4 space-y-3 max-w-md">
+                    ${drawRow('D', tens, 'bg-rose-500')}
+                    ${drawRow('J', ones, 'bg-emerald-500')}
+                </div>
+            `;
+        }
+
+        // HTML za interaktivni abakus (klikabilne kuglice)
+        function createInteractiveAbacusHTML(taskId, tens, ones) {
+            const drawRow = (rowKey, label, activeCount, colorClass) => {
+                let beads = '';
+                for (let i = 1; i <= 9; i++) {
+                    const isActive = i <= activeCount;
+                    beads += `
+                        <button 
+                            type="button"
+                            onclick="setAbacusBead(${taskId}, '${rowKey}', ${i})"
+                            class="abacus-bead w-7 h-7 sm:w-9 sm:h-9 rounded-full border-2 shadow-sm ${isActive ? colorClass + ' border-black/20' : 'bg-white border-slate-300'}"
+                            title="${label}: ${i}"
+                        ></button>
+                    `;
+                }
+                return `
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <span class="w-16 sm:w-20 font-extrabold text-slate-700 text-xs sm:text-sm">${label}</span>
+                        <div class="flex-1 flex items-center relative py-1 overflow-x-auto">
+                            <div class="absolute left-0 right-0 h-2 bg-amber-800/35 rounded-full"></div>
+                            <div class="relative z-10 flex items-center gap-1.5 sm:gap-2">${beads}</div>
+                        </div>
+                        <span class="w-6 text-right font-extrabold text-indigo-700">${activeCount}</span>
+                    </div>
+                `;
+            };
+            return `
+                ${drawRow('t', 'D (Desetice)', tens, 'bg-rose-500')}
+                ${drawRow('o', 'J (Jedinice)', ones, 'bg-emerald-500')}
+            `;
+        }
+
+        function setAbacusBead(taskId, rowKey, count) {
+            // Ako klikne istu kuglicu koja je već zadnja aktivna, smanji za 1 (toggle)
+            if (abacusState[taskId][rowKey] === count) {
+                abacusState[taskId][rowKey] = count - 1;
+            } else {
+                abacusState[taskId][rowKey] = count;
+            }
+            const t = abacusState[taskId].t;
+            const o = abacusState[taskId].o;
+            document.getElementById(`abacus-interactive-${taskId}`).innerHTML = createInteractiveAbacusHTML(taskId, t, o);
+            document.getElementById(`abacus-val-${taskId}`).textContent = (t * 10 + o);
+        }
+
+        function resetAbacus(taskId) {
+            abacusState[taskId] = { t: 0, o: 0 };
+            document.getElementById(`abacus-interactive-${taskId}`).innerHTML = createInteractiveAbacusHTML(taskId, 0, 0);
+            document.getElementById(`abacus-val-${taskId}`).textContent = '0';
+        }
+
+        function checkAbacus(taskId) {
+            const task = tasksData.find(t => t.id === taskId);
+            const st = abacusState[taskId];
+            if (st.t === task.targetT && st.o === task.targetO) {
+                markTaskResult(taskId, true, task.feedbackOk);
+            } else {
+                markTaskResult(taskId, false, task.feedbackHint);
+            }
+        }
+
+        // Binarne kartice
+        function toggleBinaryCard(taskId, val, btn) {
+            const set = binaryState[taskId];
+            const label = btn.querySelector('.card-state-label');
+            if (set.has(val)) {
+                set.delete(val);
+                btn.classList.remove('active');
+                label.textContent = '0';
+            } else {
+                set.add(val);
+                btn.classList.add('active');
+                label.textContent = '1';
+            }
+            let sum = 0;
+            set.forEach(v => sum += v);
+            document.getElementById(`binary-sum-${taskId}`).textContent = sum;
+        }
+
+        function checkBinary(taskId) {
+            const task = tasksData.find(t => t.id === taskId);
+            let sum = 0;
+            binaryState[taskId].forEach(v => sum += v);
+            if (sum === task.targetSum) {
+                markTaskResult(taskId, true, task.feedbackOk);
+            } else {
+                markTaskResult(taskId, false, task.feedbackHint);
+            }
+        }
+
+        // Višestruki izbor
+        function checkMCQ(taskId, selectedIdx, btn) {
+            const task = tasksData.find(t => t.id === taskId);
+            const buttons = document.querySelectorAll(`.mcq-btn-${taskId}`);
+            buttons.forEach(b => {
+                b.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+            });
+
+            if (selectedIdx === task.correct) {
+                btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                markTaskResult(taskId, true, task.feedbackOk);
+            } else {
+                btn.classList.add('border-rose-400', 'bg-rose-50');
+                markTaskResult(taskId, false, task.feedbackHint);
+            }
+        }
+
+        // Upisivanje odgovora
+        function checkInput(taskId) {
+            const task = tasksData.find(t => t.id === taskId);
+            const input = document.getElementById(`input-${taskId}`);
+            const userVal = (input.value || '').trim();
+            if (userVal === task.correct) {
+                input.classList.remove('border-rose-400');
+                input.classList.add('border-emerald-500', 'bg-emerald-50');
+                markTaskResult(taskId, true, task.feedbackOk);
+            } else {
+                input.classList.remove('border-emerald-500', 'bg-emerald-50');
+                input.classList.add('border-rose-400');
+                markTaskResult(taskId, false, task.feedbackHint);
+            }
+        }
+
+        // Pokaži rješenje
+        function showSolution(taskId) {
+            const task = tasksData.find(t => t.id === taskId);
+            if (task.type === 'input') {
+                const input = document.getElementById(`input-${taskId}`);
+                input.value = task.correct;
+                input.classList.add('border-emerald-500', 'bg-emerald-50');
+                markTaskResult(taskId, true, `Rješenje je: ${task.correct}. ${task.feedbackOk}`);
+            } else if (task.type === 'binary_build') {
+                markTaskResult(taskId, false, "Pomoć: Uključi kartice 64, 2 i 1! (64 + 2 + 1 = 67)");
+            }
+        }
+
+        // Ažuriranje povratne informacije i bodova
+        function markTaskResult(taskId, isCorrect, message) {
+            const feedbackEl = document.getElementById(`feedback-${taskId}`);
+            const cardEl = document.getElementById(`task-card-${taskId}`);
+            const badgeEl = document.getElementById(`status-badge-${taskId}`);
+
+            feedbackEl.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-amber-100', 'text-amber-900');
+
+            if (isCorrect) {
+                feedbackEl.classList.add('bg-emerald-100', 'text-emerald-800');
+                feedbackEl.innerHTML = `✅ ${message}`;
+                cardEl.classList.remove('border-slate-200');
+                cardEl.classList.add('border-emerald-400');
+                badgeEl.textContent = '✅';
+                badgeEl.classList.remove('opacity-40');
+                solvedTasks.add(taskId);
+            } else {
+                feedbackEl.classList.add('bg-amber-100', 'text-amber-900');
+                feedbackEl.innerHTML = `💡 ${message}`;
+                if (!solvedTasks.has(taskId)) {
+                    badgeEl.textContent = '🔄';
+                    badgeEl.classList.remove('opacity-40');
+                }
+            }
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const count = solvedTasks.size;
+            document.getElementById('score-display').textContent = count;
+            const percent = Math.round((count / tasksData.length) * 100);
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+        }
+
+        // Provjera završnog tajnog traga (67)
+        function checkFinalClue() {
+            const input = document.getElementById('final-clue-input');
+            const val = (input.value || '').trim();
+            const feedback = document.getElementById('final-feedback');
+            feedback.classList.remove('hidden', 'bg-emerald-500/20', 'text-emerald-200', 'border-emerald-400', 'bg-rose-500/20', 'text-rose-200', 'border-rose-400', 'animate-pop');
+
+            if (val === '67') {
+                feedback.classList.add('bg-emerald-500/20', 'text-emerald-100', 'border-2', 'border-emerald-400', 'animate-pop');
+                feedback.innerHTML = `
+                    <div class="text-3xl mb-2">🎉🏆🎉</div>
+                    <div class="text-xl sm:text-2xl text-amber-300 font-extrabold mb-1">
+                        Bravo, pravi si detektiv informatike!
+                    </div>
+                    <p>Glavni trag je zaista bio broj <strong>67</strong>! Odlično si svladao abakus, mjesne vrijednosti i binarne kartice!</p>
+                `;
+                launchConfetti();
+            } else {
+                feedback.classList.add('bg-rose-500/20', 'text-rose-100', 'border-2', 'border-rose-400');
+                feedback.innerHTML = `🤔 Hm, to nije tajni broj. Pogledaj opet zadatke — koji se dvoznamekasti broj ponavljao u baš svakom zadatku?`;
+            }
+        }
+
+        // Konfeti animacija
+        function launchConfetti() {
+            const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#facc15'];
+            for (let i = 0; i < 65; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.top = '-20px';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+                piece.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
+                piece.style.animationDelay = (Math.random() * 0.8) + 's';
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 5500);
+            }
+        }
+
+        // Resetiranje cijelog listića
+        function resetWorksheet() {
+            solvedTasks.clear();
+            updateProgress();
+            document.getElementById('final-clue-input').value = '';
+            document.getElementById('final-feedback').classList.add('hidden');
+            renderTasks();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Pokretanje pri učitavanju stranice
+        window.onload = function() {
+            renderTasks();
+        };
+    </script>
+</body>
+</html>
