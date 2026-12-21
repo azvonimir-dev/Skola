@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kviz: Računalo i zdravlje – 3. razred OŠ</title>
+    <!-- Učitavanje Tailwind CSS-a za responzivan i moderan dizajn -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Učitavanje Google Fonta 'Nunito' s podrškom za latin-ext (č, ć, ž, š, đ) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #dcfce7 100%);
+            min-height: 100vh;
+        }
+        /* Glatke animacije prijelaza */
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .pop {
+            animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes pop {
+            0% { transform: scale(0.95); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-3 sm:p-6 text-slate-800">
+
+    <!-- Glavni kontejner aplikacije -->
+    <main class="w-full max-w-2xl bg-white/95 backdrop-blur-sm rounded-3xl shadow-xl border-4 border-sky-200 overflow-hidden">
+        
+        <!-- Gornje zaglavlje -->
+        <header class="bg-sky-500 text-white px-5 py-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 p-2 rounded-2xl text-2xl" aria-hidden="true">💻</div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold leading-tight">Računalo i zdravlje</h1>
+                    <p class="text-xs sm:text-sm text-sky-100 font-semibold">Informatika • 3. razred OŠ</p>
+                </div>
+            </div>
+            <!-- Prikaz trenutnih bodova -->
+            <div id="score-badge" class="hidden bg-amber-400 text-amber-950 font-extrabold px-4 py-1.5 rounded-full shadow-sm text-sm sm:text-base whitespace-nowrap">
+                ⭐ <span id="score-count">0</span> bod.
+            </div>
+        </header>
+
+        <!-- Sadržaj aplikacije -->
+        <div class="p-5 sm:p-8">
+            
+            <!-- 1. POČETNI EKRAN -->
+            <section id="start-screen" class="text-center fade-in space-y-6 py-4">
+                <div class="text-6xl sm:text-7xl select-none" aria-hidden="true">🧠👀🎮</div>
+                <div class="space-y-2">
+                    <h2 class="text-2xl sm:text-3xl font-black text-sky-900">Dobro došli na kviz!</h2>
+                    <p class="text-slate-600 text-base sm:text-lg max-w-md mx-auto font-medium">
+                        Provjeri koliko znaš o čuvanju zdravlja za računalom i pametnom igranju videoigara. Čeka te <strong class="text-sky-600">30 zanimljivih pitanja</strong>!
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md mx-auto text-left text-sm font-bold text-slate-700">
+                    <div class="bg-sky-50 border-2 border-sky-100 rounded-2xl p-3 flex items-center gap-2.5">
+                        <span class="text-xl">📘</span>
+                        <span>Udžbenik: 1.1. Računalo i zdravlje</span>
+                    </div>
+                    <div class="bg-amber-50 border-2 border-amber-100 rounded-2xl p-3 flex items-center gap-2.5">
+                        <span class="text-xl">🎬</span>
+                        <span>Film: Gaming Addiction</span>
+                    </div>
+                </div>
+
+                <button id="start-btn" class="mt-4 w-full sm:w-auto px-10 py-4 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-lg sm:text-xl rounded-2xl shadow-lg shadow-emerald-200 transition-all cursor-pointer">
+                    Započni kviz 🚀
+                </button>
+            </section>
+
+            <!-- 2. EKRAN S PITANJIMA -->
+            <section id="quiz-screen" class="hidden space-y-6">
+                
+                <!-- Traka napretka i oznaka teme -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-600">
+                        <span id="question-counter" class="bg-sky-100 text-sky-800 px-3 py-1 rounded-full">Pitanje 1 / 30</span>
+                        <span id="topic-badge" class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full">Udžbenik</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-500 rounded-full" style="width: 3.33%;"></div>
+                    </div>
+                </div>
+
+                <!-- Tekst pitanja -->
+                <div class="bg-sky-50 border-2 border-sky-100 rounded-2xl p-5 sm:p-6 shadow-inner">
+                    <h2 id="question-text" class="text-lg sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        Ovdje se učitava pitanje...
+                    </h2>
+                </div>
+
+                <!-- Gumbi s ponuđenim odgovorima -->
+                <div id="options-container" class="grid grid-cols-1 gap-3.5">
+                    <!-- Dinamički generirani gumbi -->
+                </div>
+
+                <!-- Povratna informacija nakon odgovora -->
+                <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border-2 font-bold text-sm sm:text-base fade-in">
+                    <p id="feedback-title" class="text-lg font-black mb-1"></p>
+                    <p id="feedback-explanation" class="font-semibold opacity-95"></p>
+                </div>
+
+                <!-- Gumb za sljedeće pitanje -->
+                <div class="flex justify-end pt-1">
+                    <button id="next-btn" class="hidden w-full sm:w-auto px-8 py-3.5 bg-sky-500 hover:bg-sky-600 active:scale-95 text-white font-black text-base sm:text-lg rounded-2xl shadow-md transition-all cursor-pointer">
+                        Sljedeće pitanje ➡️
+                    </button>
+                </div>
+            </section>
+
+            <!-- 3. ZAVRŠNI EKRAN -->
+            <section id="result-screen" class="hidden text-center fade-in space-y-6 py-4">
+                <div id="result-emoji" class="text-6xl sm:text-7xl select-none pop">🏆</div>
+                
+                <div class="space-y-1">
+                    <h2 class="text-2xl sm:text-3xl font-black text-sky-900">Kviz je završen!</h2>
+                    <p id="result-message" class="text-base sm:text-lg font-bold text-slate-600 max-w-md mx-auto"></p>
+                </div>
+
+                <!-- Kartica s rezultatom -->
+                <div class="bg-gradient-to-br from-sky-50 to-emerald-50 border-4 border-sky-200 rounded-3xl p-6 max-w-sm mx-auto space-y-3 shadow-sm">
+                    <div class="text-sm font-extrabold uppercase tracking-wider text-sky-700">Tvoj rezultat</div>
+                    <div class="text-4xl sm:text-5xl font-black text-slate-800">
+                        <span id="final-score">0</span> <span class="text-2xl text-slate-400">/ 30</span>
+                    </div>
+                    <div class="inline-block bg-emerald-500 text-white font-black text-xl px-5 py-1.5 rounded-full shadow-sm">
+                        <span id="final-percentage">0</span>% točno
+                    </div>
+                </div>
+
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 max-w-md mx-auto text-amber-900 font-bold text-sm sm:text-base">
+                    🌟 Zapamti: Ti igraj igru, ne dopusti da igra igra tebe! Čuvaj svoje zdravlje i redovito se razgibavaj.
+                </div>
+
+                <button id="restart-btn" class="w-full sm:w-auto px-10 py-4 bg-sky-500 hover:bg-sky-600 active:scale-95 text-white font-black text-lg sm:text-xl rounded-2xl shadow-lg shadow-sky-200 transition-all cursor-pointer">
+                    Igraj ponovno 🔄
+                </button>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        /**
+         * Niz od 30 pitanja na temelju udžbenika "1.1. PRISJETIMO SE – RAČUNALO I ZDRAVLJE"
+         * i animiranog filma "Gaming Addiction: It Started With One Game".
+         */
+        const questions = [
+            // Pitanja 1–16: Udžbenik (Računalo i zdravlje)
+            {
+                topic: "📘 Udžbenik",
+                question: "Kako se zove vježba za glavu i vrat iz 2. razreda?",
+                options: ["Pogled u pod", "Stablo na vjetru", "Istežem ručni zglob"],
+                correct: "Pogled u pod",
+                explanation: "Vježbom „Pogled u pod” nježno razgibavamo glavu i vrat."
+            },
+            {
+                topic: "📘 Udžbenik",
+                question: "Koja je vježba namijenjena za ramena?",
+                options: ["Stablo na vjetru", "Brojim prste", "Pogled u pod"],
+                correct: "Stablo na vjetru",
+                explanation: "„Stablo na vjetru” odlična je vježba za opuštanje i razgibavanje ramena."
+            },
+            {
+                topic: "📘 Udžbenik",
+                question: "Za koji dio tijela radimo vježbu \"Istežem ručni zglob\"?",
+                options: ["Za dlanove i ručne zglobove", "Za vrat i glavu", "Za stopala"],
+                correct: "Za dlanove i ručne zglobove",
+                explanation: "Vježba „Istežem ručni zglob” pomaže opustiti dlanove i ručne zglobove nakon rada na računalu."
+            },
+            {
+                topic: "📘 Udžbenik",
+                question: "Koja vježba razgibava šake i prste na rukama?",
+                options: ["Brojim prste", "Stablo na vjetru", "Pogled u pod"],
+                correct: "Brojim prste",
+                explanation: "Vježbom „Brojim prste” jačamo i opuštamo šake i prste na rukama."
+            },
+            {
+                topic: "📘 Udžbenik",
+                question: "Što je počelo boljeti Lanu iz priče na početku lekcije zbog predugog igranja na mobitelu?",
+                options: ["Glava", "Stopalo", "Zub"],
+                correct: "Glava",
+                explanation: "Lanu je počela boljeti glava jer je predugo gledala u zaslon mobitela bez pauze."
+            },
+            {
+                topic: "📘 Udžbenik",
+                question: "Što može uzrokovati gledanje u zaslon monitora s premale udaljenosti?",
+                options: ["Kratkovidnost", "Povećanje vitamina D", "Bol u prstima"],
+                correct: "Kratkovidnost",
+                explanation: "Preblizo gledanje u zaslon napreže oči i može uzrokovati kratkovidnost."
+            },
+            {
+                topic: "📘 Udžbenik",
+                question: "Kako se zove vježba za opuštanje očnih mišića?",
+                options: ["20-20-20", "10-10-10", "30-30-30"],
+                correct: "20-20-20",
+                explanation: "Za opuštanje očiju koristimo poznato pravilo 20-20-20."
+            },
+            {
+                topic: "📘 Udžbenik",
+                question: "Koliko često treba skrenuti pogled s monitora prema pravilu 20-20-20?",
+                options: ["Svakih 20 minuta", "Svakih 20 sekundi", "Svaka 2 sata"],
+                correct: "Svakih 20 minuta",
+                explanation: "Svakih 20 minuta rada za zaslonom trebamo kratko odmoriti oči."
+            },
+            {
+                topic: "📘 Udžbenik",
+                question: "Koliko dugo treba gledati u udaljeni predmet tijekom vježbe za oči?",
+                options: ["20 sekundi", "20 minuta", "5 sekundi"],
+                correct: "20 sekundi",
+                explanation: "Pogled na udaljeni predmet zadržavamo 20 sekundi kako bi se očni mišići opustili."
+            },
+            {
+                topic: "📘 Udžbenik",
+                question: "Koliko treba biti udaljen predmet u koji gledamo tijekom vježbe 20-20-20?",
+                options: ["20 naših stopala", "20 centimetara", "20 metara"],
+                correct: "20 naših stopala",
+                explanation: "Predmet u koji gledamo treba biti udaljen oko 20 tvojih stopala od tebe."
+            },
+            {
+                topic: "📘 Udžbenik",
+                question: "Što može probuditi dugotrajni rad za računalom ako ne radimo pauze?",
+                options: ["Želju za slatkim i slanim grickalicama", "Želju za trčanjem", "Želju za zdravim povrćem"],
+                correct: "Želju za slatkim i slanim grickalicama",
+                explanation: "Dok dugo sjedimo za računalom, često posežemo za slatkim i slanim grickalicama."
+            },
+            {
+                topic: "📘 Udžbenik",
+                question: "S kojim zdravstvenim problemom se povezuje grickanje slatkih i slanih grickalica tijekom dugotrajnog rada za računalom?",
+                options: ["Problemi s pretilosti", "Kratkovidnost", "Nedostatak vitamina D"],
+                correct: "Problemi s pretilosti",
+                explanation: "Premalo kretanja i previše grickalica mogu dovesti do problema s pretilosti."
+            },
+            {
+                topic: "📘 Udžbenik",
+                question: "Za što je našem tijelu nužan vitamin D?",
+                options: ["Za čvrstoću kostiju", "Za brže tipkanje", "Za ljepšu sliku na zaslonu"],
+                correct: "Za čvrstoću kostiju",
+                explanation: "Vitamin D jako je važan za zdrave i čvrste kosti."
+            },
+            {
+                topic: "📘 Udžbenik",
+                question: "Kada tvom tijelu može nedostajati vitamina D?",
+                options: ["Ako previše boraviš u zatvorenom prostoru, bez zraka i sunca", "Ako previše spavaš", "Ako piješ puno vode"],
+                correct: "Ako previše boraviš u zatvorenom prostoru, bez zraka i sunca",
+                explanation: "Sunčeva svjetlost pomaže tijelu stvoriti vitamin D, pa je važno izlaziti van."
+            },
+            {
+                topic: "📘 Udžbenik",
+                question: "Što trebamo raditi tijekom korištenja digitalnih uređaja da nam se ne dogode zdravstveni problemi?",
+                options: ["Pravilno sjediti, raditi pauze i vježbe razgibavanja", "Gledati što bliže u ekran", "Jesti grickalice cijelo vrijeme"],
+                correct: "Pravilno sjediti, raditi pauze i vježbe razgibavanja",
+                explanation: "Pravilno sjedenje, redovite pauze i razgibavanje čuvaju naše zdravlje."
+            },
+            {
+                topic: "📘 Udžbenik",
+                question: "Gdje je najbolje provesti slobodno vrijeme umjesto stalnog gledanja u ekran?",
+                options: ["Na svježem zraku s prijateljima", "U tamnoj sobi pred televizorom", "Igrajući igrice na mobitelu"],
+                correct: "Na svježem zraku s prijateljima",
+                explanation: "Igra i druženje na svježem zraku s prijateljima najbolji su za zdravlje i dobro raspoloženje."
+            },
+
+            // Pitanja 17–30: Animirani film (Gaming Addiction: It Started With One Game)
+            {
+                topic: "🎬 Animirani film",
+                question: "Što je dječak iz animiranog filma dobio na poklon od mame na početku?",
+                options: ["Novu igraću konzolu", "Novi bicikl", "Košarkašku loptu"],
+                correct: "Novu igraću konzolu",
+                explanation: "Sve je počelo kada je dječak od mame na poklon dobio novu igraću konzolu."
+            },
+            {
+                topic: "🎬 Animirani film",
+                question: "O čemu je dječak razmišljao u školi sljedećeg dana nakon prve noći igranja?",
+                options: ["Samo o videoigri", "O zadaći iz matematike", "O ručku"],
+                correct: "Samo o videoigri",
+                explanation: "Nakon prve noći igranja, dječak u školi nije mogao prestati misliti na igricu."
+            },
+            {
+                topic: "🎬 Animirani film",
+                question: "Kamo su ga prijatelji pozvali poslije škole u filmu?",
+                options: ["Na košarku", "Na igranje konzole kod njega", "U kino"],
+                correct: "Na košarku",
+                explanation: "Prijatelji su ga pozvali da idu zajedno igrati košarku."
+            },
+            {
+                topic: "🎬 Animirani film",
+                question: "Što je dječak odgovorio mlađem bratu kada ga je pitao može li i on igrati?",
+                options: ["Otjerao ga je iz sobe", "Dao mu je drugi kontroler", "Pozvao ga je da sjedne pored njega"],
+                correct: "Otjerao ga je iz sobe",
+                explanation: "Zbog ovisnosti o igri postao je neljubazan i otjerao je mlađeg brata iz sobe."
+            },
+            {
+                topic: "🎬 Animirani film",
+                question: "Što je dječak odgovorio mami kada ga je pozvala na večeru?",
+                options: ["Da je usred meča", "Da odmah dolazi", "Da je već večerao"],
+                correct: "Da je usred meča",
+                explanation: "Dječak je odbio večeru s obitelji govoreći da je usred meča."
+            },
+            {
+                topic: "🎬 Animirani film",
+                question: "Što je crna sjena u filmu šaptala dječaku dok je gubio zabavu i vrijeme?",
+                options: ["\"Samo još jedna igra\"", "\"Vrijeme je za spavanje\"", "\"Odi van s prijateljima\""],
+                correct: "\"Samo još jedna igra\"",
+                explanation: "Crna sjena predstavljala je ovisnost i stalno mu je šaptala: „Samo još jedna igra”."
+            },
+            {
+                topic: "🎬 Animirani film",
+                question: "Kako je dječak reagirao kada je obitelj išla u posjet baki?",
+                options: ["Odbio je ići", "Odmah se spremio", "Zamolio je da ga pričekaju"],
+                correct: "Odbio je ići",
+                explanation: "Propustio je obiteljsko druženje jer nije želio prestati igrati."
+            },
+            {
+                topic: "🎬 Animirani film",
+                question: "Što je dječak napravio u ljutnji kada je izgubio meč u igri?",
+                options: ["Udario je i razbio ekran televizora", "Ugasio je konzolu i otišao van", "Otišao je na večeru"],
+                correct: "Udario je i razbio ekran televizora",
+                explanation: "Ljutnja zbog izgubljenog meča dovela je do toga da je udario i razbio ekran."
+            },
+            {
+                topic: "🎬 Animirani film",
+                question: "Što mu je mlađi brat donio u sobu nakon posjeta baki?",
+                options: ["Komad torte od bake", "Novu igru", "Kontroler"],
+                correct: "Komad torte od bake",
+                explanation: "Unatoč svemu, mlađi brat pokazao je dobrotu i donio mu komad torte."
+            },
+            {
+                topic: "🎬 Animirani film",
+                question: "Što je dječak napravio Prvog dana (Day 1) kada je odlučio prestati?",
+                options: ["Iskopčao je konzolu iz struje", "Kupio je novi televizor", "Nazvao je prijatelje da igraju zajedno"],
+                correct: "Iskopčao je konzolu iz struje",
+                explanation: "Prvi korak ka promjeni bio je iskopčati konzolu iz struje."
+            },
+            {
+                topic: "🎬 Animirani film",
+                question: "Kamo je dječak otišao Trećeg dana (Day 3) u filmu?",
+                options: ["Na igralište igrati košarku s prijateljima", "U krevet", "U dućan"],
+                correct: "Na igralište igrati košarku s prijateljima",
+                explanation: "Trećeg dana vratio se druženju i sportu na igralištu s prijateljima."
+            },
+            {
+                topic: "🎬 Animirani film",
+                question: "Kome se dječak ispričao Sedmog dana (Day 7)?",
+                options: ["Mlađem bratu", "Učiteljici", "Prijateljima u igrici"],
+                correct: "Mlađem bratu",
+                explanation: "Sedmog dana popravio je odnos s obitelji i ispričao se mlađem bratu."
+            },
+            {
+                topic: "🎬 Animirani film",
+                question: "Što je dječak napravio Tridesetog dana (Day 30) sa svojom konzolom?",
+                options: ["Dao ju je mami da je čuva", "Bacio ju je u smeće", "Poklonio ju je prijatelju"],
+                correct: "Dao ju je mami da je čuva",
+                explanation: "Shvatio je da mu treba ravnoteža pa je konzolu dao mami na čuvanje."
+            },
+            {
+                topic: "🎬 Animirani film",
+                question: "Koja je glavna poruka na kraju animiranog filma?",
+                options: ["Ti igraj igru, ne dopusti da igra igra tebe", "Nikada nemoj igrati videoigre", "Prijatelji nisu važni ako pobjeđuješ"],
+                correct: "Ti igraj igru, ne dopusti da igra igra tebe",
+                explanation: "Mi trebamo upravljati igrom i vremenom, a ne dopustiti da igra upravlja nama!"
+            }
+        ];
+
+        // Stanje kviza
+        let currentIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        // Dohvaćanje HTML elemenata
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const scoreBadge = document.getElementById('score-badge');
+        const scoreCount = document.getElementById('score-count');
+
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        const questionCounter = document.getElementById('question-counter');
+        const topicBadge = document.getElementById('topic-badge');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackExplanation = document.getElementById('feedback-explanation');
+
+        const resultEmoji = document.getElementById('result-emoji');
+        const resultMessage = document.getElementById('result-message');
+        const finalScore = document.getElementById('final-score');
+        const finalPercentage = document.getElementById('final-percentage');
+
+        /**
+         * Miješa elemente niza (Fisher-Yates algoritam) kako točan odgovor
+         * ne bi uvijek bio na prvom mjestu.
+         */
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /**
+         * Pokreće kviz od početka.
+         */
+        function startQuiz() {
+            currentIndex = 0;
+            score = 0;
+            scoreCount.textContent = score;
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            scoreBadge.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        /**
+         * Prikazuje trenutno pitanje i nasumično raspoređene odgovore.
+         */
+        function loadQuestion() {
+            answered = false;
+            const q = questions[currentIndex];
+
+            // Ažuriranje napretka i oznaka
+            questionCounter.textContent = `Pitanje ${currentIndex + 1} / ${questions.length}`;
+            topicBadge.textContent = q.topic;
+            topicBadge.className = q.topic.includes('Udžbenik')
+                ? 'bg-sky-100 text-sky-800 px-3 py-1 rounded-full'
+                : 'bg-purple-100 text-purple-800 px-3 py-1 rounded-full';
+
+            const progressPercent = ((currentIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Postavljanje teksta pitanja
+            questionText.textContent = `${currentIndex + 1}. ${q.question}`;
+
+            // Sakrivanje povratne informacije i gumba za dalje
+            feedbackBox.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            // Generiranje gumbića za odgovore
+            optionsContainer.innerHTML = '';
+            const shuffledOptions = shuffleArray(q.options);
+            const letters = ['A', 'B', 'C', 'D'];
+
+            shuffledOptions.forEach((option, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50 font-bold text-base sm:text-lg text-slate-700 transition-all flex items-center gap-3.5 shadow-sm cursor-pointer active:scale-[0.99]';
+                btn.dataset.value = option;
+
+                const letterBadge = document.createElement('span');
+                letterBadge.className = 'letter-badge shrink-0 w-9 h-9 rounded-xl bg-slate-100 text-slate-600 font-black flex items-center justify-center text-sm sm:text-base';
+                letterBadge.textContent = letters[idx];
+
+                const textSpan = document.createElement('span');
+                textSpan.textContent = option;
+
+                btn.appendChild(letterBadge);
+                btn.appendChild(textSpan);
+                btn.addEventListener('click', () => selectAnswer(btn, option, q));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        /**
+         * Obrađuje odabir odgovora učenika i prikazuje povratnu informaciju.
+         */
+        function selectAnswer(selectedBtn, selectedOption, q) {
+            if (answered) return;
+            answered = true;
+
+            const isCorrect = selectedOption === q.correct;
+            const allButtons = optionsContainer.querySelectorAll('button');
+
+            allButtons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-sky-400', 'hover:bg-sky-50', 'cursor-pointer');
+                btn.classList.add('cursor-default');
+
+                const badge = btn.querySelector('.letter-badge');
+
+                if (btn.dataset.value === q.correct) {
+                    btn.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900', 'pop');
+                    badge.classList.remove('bg-slate-100', 'text-slate-600');
+                    badge.classList.add('bg-emerald-500', 'text-white');
+                    badge.textContent = '✓';
+                } else if (btn === selectedBtn && !isCorrect) {
+                    btn.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
+                    btn.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-900');
+                    badge.classList.remove('bg-slate-100', 'text-slate-600');
+                    badge.classList.add('bg-rose-500', 'text-white');
+                    badge.textContent = '✕';
+                } else {
+                    btn.classList.add('opacity-55');
+                }
+            });
+
+            // Ažuriranje bodova i poruke
+            if (isCorrect) {
+                score++;
+                scoreCount.textContent = score;
+                feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 fade-in';
+                feedbackTitle.textContent = '🎉 Bravo! Točan odgovor!';
+            } else {
+                feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-rose-300 bg-rose-50 text-rose-900 fade-in';
+                feedbackTitle.textContent = `😅 Ups! Točan odgovor je: „${q.correct}”`;
+            }
+
+            feedbackExplanation.textContent = q.explanation;
+            feedbackBox.classList.remove('hidden');
+
+            // Tekst gumba za nastavak
+            nextBtn.textContent = currentIndex === questions.length - 1 ? 'Prikaži rezultat 🏆' : 'Sljedeće pitanje ➡️';
+            nextBtn.classList.remove('hidden');
+        }
+
+        /**
+         * Prelazi na sljedeće pitanje ili završni ekran.
+         */
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        /**
+         * Prikazuje završni rezultat, postotak i poruku ohrabrenja.
+         */
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const percentage = Math.round((score / questions.length) * 100);
+            finalScore.textContent = score;
+            finalPercentage.textContent = percentage;
+
+            if (percentage >= 90) {
+                resultEmoji.textContent = '🏆';
+                resultMessage.textContent = 'Izvrsno! Pravi si stručnjak za zdravlje i pametno korištenje računala!';
+            } else if (percentage >= 70) {
+                resultEmoji.textContent = '🌟';
+                resultMessage.textContent = 'Odličan posao! Znaš jako puno o čuvanju zdravlja za računalom.';
+            } else if (percentage >= 50) {
+                resultEmoji.textContent = '👍';
+                resultMessage.textContent = 'Dobar trud! Ponovi još malo i bit ćeš još bolji/bolja.';
+            } else {
+                resultEmoji.textContent = '💪';
+                resultMessage.textContent = 'Nema veze! Pokušaj ponovno, siguran/na sam da će drugi put biti puno bolje!';
+            }
+        }
+
+        // Event listeneri za gumbe
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+    </script>
+</body>
+</html>
