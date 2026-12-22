@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spasi Djeda Božićnjaka — Božićni D&amp;D za 4. razred</title>
+  <!-- Google Fonts with Croatian diacritics (latin-ext) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            body: ['"Nunito"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            midnight: '#0b142c',
+            pine: '#14362d',
+            burgundy: '#6e1c2b',
+            gold: '#e8b948',
+            parchment: '#fdf6e3',
+            parchmentDark: '#f2e4c4',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-deep: #0b142c;
+      --bg-mid: #162447;
+      --gold: #f0c050;
+      --gold-dark: #b8871c;
+      --burgundy: #7a1f33;
+      --pine: #164034;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(ellipse at top, #1b2f5e 0%, #0d1836 45%, #070d1f 100%);
+      color: #fef9ed;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-size: 18px;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-magical {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Falling Snowflakes */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 1rem;
+      animation: fall linear infinite;
+      text-shadow: 0 0 6px rgba(255,255,255,0.6);
+    }
+    @keyframes fall {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0.9; }
+      50% { transform: translateY(50vh) translateX(18px) rotate(180deg); opacity: 0.7; }
+      100% { transform: translateY(110vh) translateX(-12px) rotate(360deg); opacity: 0.2; }
+    }
+
+    /* Parchment Card */
+    .parchment-card {
+      background: linear-gradient(160deg, #fffaf0 0%, #f5e6c8 100%);
+      color: #2b1d12;
+      border: 3px solid #d4a338;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5), inset 0 0 35px rgba(184, 135, 28, 0.14);
+    }
+
+    /* Glowing magical buttons */
+    .btn-gold {
+      background: linear-gradient(135deg, #f8d16d 0%, #e0a628 60%, #c68b16 100%);
+      color: #261603;
+      border: 2px solid #fff1b8;
+      box-shadow: 0 6px 20px rgba(232, 185, 72, 0.45), inset 0 1px 0 rgba(255,255,255,0.7);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.15s ease;
+    }
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 10px 28px rgba(232, 185, 72, 0.65);
+      filter: brightness(1.05);
+    }
+    .btn-gold:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-burgundy {
+      background: linear-gradient(135deg, #9e2a42 0%, #6e1c2b 100%);
+      color: #fff6e6;
+      border: 2px solid #e8b948;
+      box-shadow: 0 6px 18px rgba(110, 28, 43, 0.5);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-burgundy:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+
+    .btn-pine {
+      background: linear-gradient(135deg, #1f5c49 0%, #12382c 100%);
+      color: #fff8ea;
+      border: 2px solid #75c6a4;
+      box-shadow: 0 5px 16px rgba(18, 56, 44, 0.5);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-pine:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+    }
+
+    /* Dice animation */
+    @keyframes diceSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(95deg) scale(1.18); }
+      50% { transform: rotate(190deg) scale(0.95); }
+      75% { transform: rotate(280deg) scale(1.15); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .dice-rolling {
+      animation: diceSpin 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Screen Shake for boss hit or trap */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-8px) rotate(-0.5deg); }
+      30% { transform: translateX(8px) rotate(0.5deg); }
+      45% { transform: translateX(-6px); }
+      60% { transform: translateX(6px); }
+      75% { transform: translateX(-3px); }
+      90% { transform: translateX(3px); }
+    }
+    .shake-effect {
+      animation: shake 0.45s ease-in-out;
+    }
+
+    /* Confetti */
+    .confetti-piece {
+      position: fixed;
+      top: -15px;
+      width: 12px;
+      height: 12px;
+      z-index: 60;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.3; }
+    }
+
+    /* Scene Banner Gradients */
+    .scene-workshop { background: linear-gradient(135deg, #2b1d3d 0%, #5e2234 55%, #1e4b3c 100%); }
+    .scene-forest { background: linear-gradient(135deg, #0f2e2c 0%, #1a4d42 50%, #243b6b 100%); }
+    .scene-cave { background: linear-gradient(135deg, #102a43 0%, #1e4e79 55%, #3b6ea5 100%); }
+    .scene-bridge { background: linear-gradient(135deg, #1d2b53 0%, #3d346b 55%, #2a6f97 100%); }
+    .scene-hall { background: linear-gradient(135deg, #4b1d3f 0%, #7a284b 50%, #b5651d 100%); }
+    .scene-boss { background: linear-gradient(135deg, #120f24 0%, #32163b 45%, #0f3b5c 100%); }
+
+    /* Custom Scrollbar for Smartboard */
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: rgba(11, 20, 44, 0.7); }
+    ::-webkit-scrollbar-thumb { background: #d4a338; border-radius: 999px; }
+
+    /* Print Styling for Diploma */
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .no-print, .snow-container, #hud-bar { display: none !important; }
+      #diploma-card {
+        box-shadow: none !important;
+        border: 8px double #b8871c !important;
+        margin: 0 !important;
+        width: 100% !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="relative">
+  <!-- Ambient Snowflakes Layer -->
+  <div id="snow-layer" class="snow-container" aria-hidden="true"></div>
+
+  <!-- Top Persistent HUD (hidden on title & select screens) -->
+  <header id="hud-bar" class="hidden sticky top-0 z-40 w-full bg-[#091228]/95 backdrop-blur-md border-b-2 border-[#e8b948]/60 shadow-xl px-3 py-2 md:px-5 no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Progress & Stage -->
+      <div class="flex items-center gap-3">
+        <span class="text-2xl" aria-hidden="true">🎄</span>
+        <div>
+          <div class="text-xs uppercase tracking-wider text-amber-300 font-extrabold">Faza avanture</div>
+          <div id="hud-stage-label" class="text-sm md:text-base font-bold text-white leading-tight">Poglavlje 1 / 7</div>
+        </div>
+        <div class="hidden sm:flex items-center gap-1 ml-2" id="hud-dots" title="Napredak kroz poglavlja"></div>
+      </div>
+
+      <!-- Hearts, Stars, Inventory -->
+      <div class="flex flex-wrap items-center gap-2 md:gap-4">
+        <!-- Hearts -->
+        <div class="flex items-center gap-1 bg-rose-950/70 border border-rose-400/50 rounded-full px-3 py-1" title="Timski životi (Srca)">
+          <span id="hud-hearts" class="text-lg md:text-xl tracking-tight">❤️❤️❤️❤️❤️</span>
+        </div>
+        <!-- Stars -->
+        <div class="flex items-center gap-1.5 bg-amber-950/70 border border-amber-400/60 rounded-full px-3 py-1 font-extrabold text-amber-200" title="Božićna čarolija (Zvjezdice)">
+          <span>⭐</span>
+          <span id="hud-stars">0</span>
+        </div>
+        <!-- Inventory Badge -->
+        <button onclick="openInventoryModal()" class="flex items-center gap-1.5 bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-400/60 rounded-full px-3 py-1 text-emerald-100 font-bold transition cursor-pointer" title="Pogledaj prikupljene predmete">
+          <span>🎒</span>
+          <span class="hidden sm:inline">Torba</span>
+          <span id="hud-inv-count" class="bg-emerald-400 text-emerald-950 text-xs font-black rounded-full px-1.5 py-0.5">0</span>
+        </button>
+        <!-- Timer -->
+        <button onclick="toggleTimerPause()" id="hud-timer-btn" class="flex items-center gap-1.5 bg-slate-900/80 border border-slate-500/60 rounded-full px-3 py-1 text-slate-100 font-bold text-sm md:text-base cursor-pointer" title="Klikni za pauzu/nastavak vremena">
+          <span id="timer-icon">⏱️</span>
+          <span id="hud-timer">00:00</span>
+        </button>
+      </div>
+
+      <!-- Actions: Dice, Sound, Teacher Skip -->
+      <div class="flex items-center gap-2">
+        <button onclick="openDiceModal()" class="btn-gold rounded-xl px-3 py-1.5 md:px-4 md:py-2 font-black text-sm md:text-base flex items-center gap-1.5 cursor-pointer" title="Baci D20 kocku">
+          <span>🎲</span>
+          <span>D20</span>
+        </button>
+        <button onclick="toggleSound()" id="sound-toggle-btn" class="bg-slate-800 hover:bg-slate-700 border border-amber-300/40 rounded-xl px-2.5 py-1.5 text-lg cursor-pointer" title="Uključi/isključi zvuk">
+          🔊
+        </button>
+        <button onclick="openTeacherSkipModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-500/60 rounded-xl px-2.5 py-1.5 text-sm font-bold text-amber-200 cursor-pointer" title="Pomoć učitelja / Preskoči">
+          👩‍🏫 Pomoć
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main id="app-root" class="relative z-10 max-w-6xl mx-auto px-3 sm:px-5 py-5 md:py-8">
+
+    <!-- ==================== SCREEN 1: TITLE SCREEN ==================== -->
+    <section id="screen-title" class="min-h-[82vh] flex flex-col items-center justify-center text-center">
+      <div class="parchment-card rounded-3xl p-6 sm:p-10 md:p-12 max-w-4xl w-full relative overflow-hidden">
+        <!-- Decorative Corner Stars -->
+        <div class="absolute top-3 left-4 text-2xl sm:text-3xl opacity-80">✨</div>
+        <div class="absolute top-3 right-4 text-2xl sm:text-3xl opacity-80">✨</div>
+        <div class="absolute bottom-3 left-4 text-2xl sm:text-3xl opacity-70">❄️</div>
+        <div class="absolute bottom-3 right-4 text-2xl sm:text-3xl opacity-70">🎄</div>
+
+        <!-- Inline SVG Magical Emblem -->
+        <div class="mx-auto w-28 h-28 sm:w-32 sm:h-32 mb-4 flex items-center justify-center">
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-lg">
+            <circle cx="60" cy="60" r="54" fill="#14362d" stroke="#e8b948" stroke-width="4" />
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#f8d16d" stroke-width="1.5" stroke-dasharray="4 4" />
+            <!-- Pine Tree -->
+            <polygon points="60,18 35,54 46,54 28,80 92,80 74,54 85,54" fill="#237a57" stroke="#f8d16d" stroke-width="2" stroke-linejoin="round" />
+            <rect x="53" y="80" width="14" height="14" rx="2" fill="#6b3f1e" />
+            <!-- Star on top -->
+            <polygon points="60,10 63,18 71,18 65,23 67,31 60,26 53,31 55,23 49,18 57,18" fill="#ffd15c" stroke="#b8871c" stroke-width="1" />
+            <!-- Ornaments -->
+            <circle cx="50" cy="48" r="4" fill="#d9384a" />
+            <circle cx="70" cy="62" r="4" fill="#ffd15c" />
+            <circle cx="48" cy="70" r="4" fill="#5ec2e6" />
+          </svg>
+        </div>
+
+        <div class="inline-block bg-[#6e1c2b] text-amber-200 font-extrabold text-sm sm:text-base tracking-wider uppercase px-4 py-1 rounded-full border border-amber-300/60 mb-3">
+          Božićna timska D&amp;D avantura • 4. razred OŠ
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-black text-[#5c1623] drop-shadow-sm mb-4 leading-tight">
+          Spasi Djeda Božićnjaka
+        </h1>
+
+        <p class="text-lg sm:text-xl md:text-2xl text-[#3b2819] font-semibold max-w-2xl mx-auto leading-relaxed mb-8">
+          „Snježna oluja zaledila je Sjeverni pol! Zli Ledeni Čarobnjak <strong>Mrazomir</strong> zaključao je Djeda Božićnjaka u <strong>Kristalnu kulu</strong>. Okupite tim hrabrih junaka, bacajte čarobnu kocku i znanjem iz 4. razreda vratite čaroliju Božića!”
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button onclick="goToSelectScreen()" class="btn-gold w-full sm:w-auto text-xl sm:text-2xl font-black px-10 py-4 rounded-2xl flex items-center justify-center gap-3 cursor-pointer">
+            <span>⚔️</span>
+            <span>Započni avanturu</span>
+          </button>
+          <button onclick="openTeacherGuideModal()" class="btn-pine w-full sm:w-auto text-lg sm:text-xl font-bold px-8 py-4 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+            <span>📘</span>
+            <span>Upute za učitelja</span>
+          </button>
+        </div>
+
+        <div class="mt-7 flex flex-wrap items-center justify-center gap-4 text-sm sm:text-base font-bold text-[#5a412d]">
+          <span class="bg-amber-200/60 px-3 py-1 rounded-full">⏱️ 35–45 minuta</span>
+          <span class="bg-amber-200/60 px-3 py-1 rounded-full">🎲 Interaktivna D20 kocka</span>
+          <span class="bg-amber-200/60 px-3 py-1 rounded-full">📚 Svi predmeti 4. razreda</span>
+          <span class="bg-amber-200/60 px-3 py-1 rounded-full">🖥️ Prilagođeno pametnoj ploči</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: CHARACTER SELECTION ==================== -->
+    <section id="screen-select" class="hidden">
+      <div class="parchment-card rounded-3xl p-5 sm:p-8 shadow-2xl">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-amber-300/70 pb-4 mb-6">
+          <div>
+            <h2 class="text-3xl sm:text-4xl font-black text-[#5c1623]">Odaberite svoj tim junaka</h2>
+            <p class="text-base sm:text-lg text-[#4a3423] font-semibold mt-1">
+              Odaberite <strong>3 do 5 likova</strong> za zajedničku igru. Možete im promijeniti ime ili dodijeliti ime skupine!
+            </p>
+          </div>
+          <div class="bg-[#14362d] text-amber-200 px-4 py-2 rounded-2xl font-extrabold text-center shrink-0">
+            Odabrano: <span id="selected-count" class="text-white text-2xl mx-1">0</span> / 5
+          </div>
+        </div>
+
+        <!-- Team Name Input -->
+        <div class="mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-3 bg-amber-100/80 border-2 border-amber-300 rounded-2xl p-4">
+          <label for="team-name-input" class="font-extrabold text-[#5c1623] text-lg shrink-0">🏷️ Ime razrednog tima:</label>
+          <input id="team-name-input" type="text" value="Čuvari Božića 4. razred" maxlength="40"
+            class="w-full sm:max-w-md bg-white border-2 border-amber-400 rounded-xl px-4 py-2 text-lg font-bold text-[#2b1d12] focus:outline-none focus:ring-4 focus:ring-amber-300/60" />
+        </div>
+
+        <!-- Hero Grid -->
+        <div id="hero-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8"></div>
+
+        <!-- Action Row -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t-2 border-amber-300/70">
+          <button onclick="showScreen('screen-title')" class="text-[#5c1623] font-extrabold text-lg hover:underline cursor-pointer">
+            ← Natrag na naslovnicu
+          </button>
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="selectRecommendedTeam()" class="btn-pine px-5 py-3 rounded-xl font-bold text-base cursor-pointer">
+              ✨ Brzi odabir (4 junaka)
+            </button>
+            <button id="start-quest-btn" onclick="startAdventure()" disabled
+              class="btn-gold px-8 py-3.5 rounded-2xl font-black text-xl disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+              Kreni u avanturu! →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: GAMEPLAY (CHAPTERS 1-6) ==================== -->
+    <section id="screen-game" class="hidden space-y-5">
+      <!-- Active Team Strip -->
+      <div id="team-strip" class="flex flex-wrap items-center gap-2 bg-[#0c1a38]/85 border border-amber-400/40 rounded-2xl p-2.5 px-4"></div>
+
+      <!-- Scene Card -->
+      <div id="scene-card" class="rounded-3xl overflow-hidden shadow-2xl border-2 border-amber-400/70">
+        <!-- Illustrated Header Banner -->
+        <div id="scene-banner" class="scene-workshop p-5 sm:p-7 text-white relative overflow-hidden">
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div id="scene-emoji" class="text-5xl sm:text-6xl bg-white/15 backdrop-blur-sm rounded-2xl p-3 border border-white/25 shadow-lg">
+                🏚️
+              </div>
+              <div>
+                <div id="scene-subject-badge" class="inline-block bg-amber-400 text-[#261603] font-black text-xs sm:text-sm uppercase tracking-wider px-3 py-0.5 rounded-full mb-1">
+                  Poglavlje 1 • Hrvatski jezik
+                </div>
+                <h2 id="scene-title" class="text-2xl sm:text-3xl md:text-4xl font-black drop-shadow-md leading-tight">
+                  Zaleđena radionica igračaka
+                </h2>
+              </div>
+            </div>
+            <!-- Boss HP Bar (visible only in Chapter 6) -->
+            <div id="boss-hp-container" class="hidden bg-black/50 border-2 border-cyan-300/70 rounded-2xl p-3 min-w-[230px]">
+              <div class="flex items-center justify-between text-sm font-extrabold text-cyan-200 mb-1">
+                <span>🧙‍♂️ Mrazomir (Štit)</span>
+                <span id="boss-hp-text">100 / 100</span>
+              </div>
+              <div class="w-full h-5 bg-slate-900 rounded-full overflow-hidden border border-cyan-400/60">
+                <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-cyan-400 via-sky-300 to-indigo-400 transition-all duration-500" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Parchment Body for Narration & Interaction -->
+        <div class="parchment-card border-0 p-5 sm:p-8 space-y-6">
+          <!-- Narration Text -->
+          <div id="story-box" class="bg-amber-100/70 border-l-8 border-[#6e1c2b] rounded-r-2xl p-4 sm:p-5 text-lg sm:text-xl text-[#2d1c10] font-semibold leading-relaxed shadow-inner">
+          </div>
+
+          <!-- Interactive Area (Choice / Quiz / Physical Task / Boss Action) -->
+          <div id="interaction-area" class="space-y-4"></div>
+
+          <!-- Feedback Banner -->
+          <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 text-lg font-bold border-2"></div>
+
+          <!-- Next Step Button -->
+          <div id="next-action-row" class="hidden flex justify-end pt-2">
+            <button id="next-step-btn" onclick="handleNextStep()" class="btn-gold px-8 py-3.5 rounded-2xl text-xl font-black flex items-center gap-2 cursor-pointer">
+              <span>Nastavi</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: FINALE & DIPLOMA ==================== -->
+    <section id="screen-finale" class="hidden space-y-6">
+      <div id="diploma-card" class="parchment-card rounded-3xl p-6 sm:p-10 md:p-12 text-center relative overflow-hidden border-8 border-double border-[#c68b16]">
+        <div class="text-5xl sm:text-6xl mb-3">🎅🎉🏆</div>
+        <div class="inline-block bg-[#14362d] text-amber-200 font-extrabold uppercase tracking-widest text-sm px-5 py-1 rounded-full mb-3">
+          Službena Diploma Spasioca Božića
+        </div>
+        <h2 class="text-4xl sm:text-5xl font-black text-[#5c1623] mb-3">
+          Božić je spašen!
+        </h2>
+        <p id="finale-team-name" class="text-2xl sm:text-3xl font-extrabold text-[#14362d] mb-4">
+          Čuvari Božića 4. razred
+        </p>
+        <p id="finale-story" class="text-lg sm:text-xl text-[#3b2819] font-semibold max-w-2xl mx-auto leading-relaxed mb-6">
+          Zajedničkim znanjem, hrabrošću i timskim duhom otopili ste ledeni štit čarobnjaka Mrazomira! Djed Božićnjak je slobodan, a saonice su spremne za put oko svijeta. Čarobnjak Mrazomir je priznao da je bio usamljen i sada pomaže pakirati poklone!
+        </p>
+
+        <!-- Final Stats -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto mb-6">
+          <div class="bg-white/80 border-2 border-amber-300 rounded-2xl p-3">
+            <div class="text-2xl">⏱️</div>
+            <div class="text-xs font-extrabold uppercase text-amber-800">Vrijeme igre</div>
+            <div id="final-time" class="text-xl font-black text-[#2b1d12]">00:00</div>
+          </div>
+          <div class="bg-white/80 border-2 border-amber-300 rounded-2xl p-3">
+            <div class="text-2xl">⭐</div>
+            <div class="text-xs font-extrabold uppercase text-amber-800">Zvjezdice</div>
+            <div id="final-stars" class="text-xl font-black text-[#2b1d12]">0</div>
+          </div>
+          <div class="bg-white/80 border-2 border-amber-300 rounded-2xl p-3">
+            <div class="text-2xl">🎲</div>
+            <div class="text-xs font-extrabold uppercase text-amber-800">Bacanja kocke</div>
+            <div id="final-rolls" class="text-xl font-black text-[#2b1d12]">0</div>
+          </div>
+          <div class="bg-white/80 border-2 border-amber-300 rounded-2xl p-3">
+            <div class="text-2xl">❤️</div>
+            <div class="text-xs font-extrabold uppercase text-amber-800">Preostala srca</div>
+            <div id="final-hearts" class="text-xl font-black text-[#2b1d12]">5 / 5</div>
+          </div>
+        </div>
+
+        <!-- Heroes Used -->
+        <div id="finale-heroes" class="flex flex-wrap justify-center gap-2 mb-6"></div>
+
+        <div class="text-sm font-bold text-[#6e5239] italic mb-6">
+          Potpis: Djed Božićnjak 🎅 • Sjeverni pol, 2026.
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 no-print">
+          <button onclick="window.print()" class="btn-pine px-7 py-3.5 rounded-2xl text-lg font-extrabold flex items-center gap-2 cursor-pointer">
+            <span>🖨️</span>
+            <span>Ispiši diplomu</span>
+          </button>
+          <button onclick="restartGame()" class="btn-gold px-8 py-3.5 rounded-2xl text-xl font-black flex items-center gap-2 cursor-pointer">
+            <span>🔄</span>
+            <span>Igraj ponovo</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- D20 Dice Roller Modal -->
+  <div id="dice-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="parchment-card rounded-3xl p-6 sm:p-8 max-w-md w-full text-center relative">
+      <button onclick="closeModal('dice-modal')" class="absolute top-3 right-4 text-3xl font-bold text-[#5c1623] hover:scale-110 cursor-pointer">×</button>
+      <h3 class="text-2xl sm:text-3xl font-black text-[#5c1623] mb-2">Čarobna D20 kocka</h3>
+      <p id="dice-context" class="text-base font-bold text-[#4a3423] mb-5">Klikni na kocku ili gumb za bacanje!</p>
+
+      <div onclick="rollD20()" class="mx-auto w-36 h-36 flex items-center justify-center cursor-pointer mb-4 select-none">
+        <div id="dice-visual" class="w-32 h-32 rounded-3xl bg-gradient-to-br from-[#7a1f33] to-[#420c18] border-4 border-[#f0c050] shadow-2xl flex items-center justify-center">
+          <span id="dice-number" class="text-5xl font-black text-amber-200">20</span>
+        </div>
+      </div>
+
+      <div id="dice-result-text" class="text-lg font-extrabold text-[#14362d] min-h-[2.5rem] mb-4"></div>
+
+      <button id="dice-roll-btn" onclick="rollD20()" class="btn-gold w-full py-3.5 rounded-2xl text-xl font-black cursor-pointer">
+        🎲 Baci kocku!
+      </button>
+    </div>
+  </div>
+
+  <!-- Inventory Modal -->
+  <div id="inventory-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="parchment-card rounded-3xl p-6 sm:p-8 max-w-lg w-full relative">
+      <button onclick="closeModal('inventory-modal')" class="absolute top-3 right-4 text-3xl font-bold text-[#5c1623] cursor-pointer">×</button>
+      <h3 class="text-2xl sm:text-3xl font-black text-[#5c1623] mb-4 flex items-center gap-2">🎒 Čarobna torba tima</h3>
+      <div id="inventory-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+      <button onclick="closeModal('inventory-modal')" class="btn-pine w-full py-2.5 rounded-xl font-bold cursor-pointer">Zatvori</button>
+    </div>
+  </div>
+
+  <!-- Teacher Guide Modal -->
+  <div id="teacher-guide-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="parchment-card rounded-3xl p-6 sm:p-8 max-w-2xl w-full max-h-[88vh] overflow-y-auto relative">
+      <button onclick="closeModal('teacher-guide-modal')" class="absolute top-3 right-4 text-3xl font-bold text-[#5c1623] cursor-pointer">×</button>
+      <h3 class="text-2xl sm:text-3xl font-black text-[#5c1623] mb-3">📘 Upute za učitelja (35–45 min)</h3>
+      <div class="space-y-3 text-base sm:text-lg text-[#2d1c10] font-semibold">
+        <p>Ova igra osmišljena je za <strong>timsko igranje na pametnoj ploči</strong> u 4. razredu osnovne škole. Svaki učenik ili mala grupa može čitati priču naglas, bacati kocku i birati odgovore.</p>
+        <div class="bg-amber-100 border border-amber-300 rounded-2xl p-4 space-y-2">
+          <div class="font-extrabold text-[#5c1623]">Preporučeni raspored vremena:</div>
+          <ul class="list-disc pl-6 space-y-1 text-base">
+            <li><strong>Odabir tima i uvod (4–5 min):</strong> Odaberite 3–5 junaka i dajte ime razrednom timu.</li>
+            <li><strong>Poglavlje 1 – Hrvatski jezik (5–6 min):</strong> Radionica igračaka (vrste riječi, č/ć, ije/je).</li>
+            <li><strong>Poglavlje 2 – Matematika (6–7 min):</strong> Šuma tisuću brojeva (množenje, dijeljenje, problemski zadatak, zaokruživanje).</li>
+            <li><strong>Poglavlje 3 – Priroda i društvo (5–6 min):</strong> Ledena špilja Domovine (zavičaji RH, strane svijeta, rijeke).</li>
+            <li><strong>Poglavlje 4 – Engleski jezik (4–5 min):</strong> Most tajnih riječi (božićni vokabular, boje, vrijeme).</li>
+            <li><strong>Poglavlje 5 – Glazbena, Likovna i TZK (5 min):</strong> Tople/hladne boje, pjesme i <em>1-minutni tjelesni zadatak</em> za cijeli razred!</li>
+            <li><strong>Poglavlje 6 – Završna bitka (6–7 min):</strong> Sveznalica protiv Mrazomira uz D20 napade i moći junaka!</li>
+            <li><strong>Poglavlje 7 – Finale i diploma (2–3 min):</strong> Proslava i ispis diplome.</li>
+          </ul>
+        </div>
+        <p>💡 <strong>Savjet:</strong> Koristite gumb <strong>👩‍🏫 Pomoć</strong> u gornjoj traci ako želite vratiti izgubljeno srce ili preskočiti neki korak kad ponestaje vremena.</p>
+      </div>
+      <button onclick="closeModal('teacher-guide-modal')" class="btn-gold w-full py-3 rounded-xl font-black text-lg mt-5 cursor-pointer">Razumijem, zatvori</button>
+    </div>
+  </div>
+
+  <!-- Teacher Skip/Help Modal -->
+  <div id="teacher-skip-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="parchment-card rounded-3xl p-6 max-w-md w-full relative">
+      <button onclick="closeModal('teacher-skip-modal')" class="absolute top-3 right-4 text-3xl font-bold text-[#5c1623] cursor-pointer">×</button>
+      <h3 class="text-2xl font-black text-[#5c1623] mb-3">👩‍🏫 Učiteljski alati</h3>
+      <p class="text-base font-semibold text-[#4a3423] mb-4">Brza pomoć tijekom sata ako je potrebno prilagoditi tempo ili motivaciju:</p>
+      <div class="space-y-3">
+        <button onclick="teacherRestoreHearts()" class="btn-pine w-full py-3 rounded-xl font-bold cursor-pointer">❤️ Vrati sva srca (5/5)</button>
+        <button onclick="teacherAddStars()" class="btn-gold w-full py-3 rounded-xl font-black cursor-pointer">⭐ Dodaj +20 čarobnih zvjezdica</button>
+        <button onclick="teacherSkipCurrent()" class="btn-burgundy w-full py-3 rounded-xl font-bold cursor-pointer">⏭️ Preskoči trenutni zadatak / poglavlje</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. WEB AUDIO API SYNTHESIZER (No external audio files needed)
+       ===================================================================== */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.18, type = 'sine', gainVal = 0.12, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function sfxCorrect() {
+      playTone(523.25, 0.16, 'triangle', 0.14, 0);
+      playTone(659.25, 0.18, 'triangle', 0.14, 0.1);
+      playTone(783.99, 0.30, 'triangle', 0.16, 0.2);
+    }
+
+    function sfxWrong() {
+      playTone(220, 0.22, 'sawtooth', 0.08, 0);
+      playTone(174.61, 0.3, 'sawtooth', 0.08, 0.15);
+    }
+
+    function sfxDice() {
+      for (let i = 0; i < 6; i++) {
+        playTone(300 + Math.random() * 400, 0.06, 'square', 0.05, i * 0.07);
+      }
+    }
+
+    function sfxFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => playTone(n, 0.35, 'triangle', 0.16, idx * 0.14));
+      playTone(1046.5, 0.65, 'sine', 0.14, 0.6);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-toggle-btn').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    /* =====================================================================
+       2. DATA: HEROES & 6+1 INTERACTIVE CHAPTERS (4. razred OŠ)
+       ===================================================================== */
+    const HERO_TEMPLATES = [
+      {
+        id: 'vid',
+        name: 'Vilenjak Vid',
+        role: 'Čuvar radionice',
+        emoji: '🧝',
+        stats: { snaga: 2, mudrost: 3, spretnost: 5, magija: 2 },
+        primaryStat: 'Spretnost',
+        powerName: 'Vilenjačka brava',
+        powerDesc: 'Otkriva skriveni trag ili dodaje +3 na bacanje kocke!',
+        color: 'from-emerald-700 to-emerald-900'
+      },
+      {
+        id: 'zora',
+        name: 'Snježna Vila Zora',
+        role: 'Čarobnica svjetla',
+        emoji: '🧚‍♀️',
+        stats: { snaga: 1, mudrost: 4, spretnost: 3, magija: 5 },
+        primaryStat: 'Magija',
+        powerName: 'Svjetlosna čarolija',
+        powerDesc: 'Topi ledeni štit (+12 štete šefu) ili vraća 1 srce!',
+        color: 'from-sky-700 to-indigo-900'
+      },
+      {
+        id: 'rudko',
+        name: 'Sob Rudko',
+        role: 'Hrabri izviđač',
+        emoji: '🦌',
+        stats: { snaga: 5, mudrost: 2, spretnost: 4, magija: 1 },
+        primaryStat: 'Snaga',
+        powerName: 'Crveni nos',
+        powerDesc: 'Osvjetljava put i nanosi snažan udarac (+15 štete šefu)!',
+        color: 'from-amber-700 to-red-900'
+      },
+      {
+        id: 'medo',
+        name: 'Medo Medo',
+        role: 'Mudri pripovjedač',
+        emoji: '🐻',
+        stats: { snaga: 4, mudrost: 5, spretnost: 1, magija: 2 },
+        primaryStat: 'Mudrost',
+        powerName: 'Topli zagrljaj',
+        powerDesc: 'Vraća 1 izgubljeno srce i dodaje +2 na mudrost tima!',
+        color: 'from-orange-800 to-amber-950'
+      },
+      {
+        id: 'pipo',
+        name: 'Pingvin Pipo',
+        role: 'Izumitelj saonica',
+        emoji: '🐧',
+        stats: { snaga: 2, mudrost: 4, spretnost: 4, magija: 2 },
+        primaryStat: 'Spretnost',
+        powerName: 'Turbo sanjke',
+        powerDesc: 'Preskače ledenu zamku i dodaje +4 na iduće bacanje!',
+        color: 'from-slate-700 to-cyan-900'
+      },
+      {
+        id: 'iskra',
+        name: 'Zvjezdana Iskra',
+        role: 'Kovačica zvijezda',
+        emoji: '🌟',
+        stats: { snaga: 4, mudrost: 2, spretnost: 2, magija: 4 },
+        primaryStat: 'Magija',
+        powerName: 'Zvjezdani pljusak',
+        powerDesc: 'Oslabljuje Mrazomira za dodatnih +15 štete u bitci!',
+        color: 'from-purple-700 to-fuchsia-950'
+      }
+    ];
+
+    const CHAPTERS = [
+      {
+        id: 1,
+        title: 'Zaleđena radionica igračaka',
+        subject: 'Hrvatski jezik',
+        emoji: '🏚️',
+        bannerClass: 'scene-workshop',
+        rewardItem: { icon: '🔑', name: 'Zlatni ključ radionice', desc: 'Otvara vrata čarobnih prolaza na Sjevernom polu.' },
+        intro: 'Stigli ste do velike drvene radionice igračaka. Prozori su prekriveni debelim ledom, a na vratima visi poderano pismo Djeda Božićnjaka! Na njemu piše: „Pomozite, Mrazomir je začarao bravu riječima!“',
+        choicePrompt: 'Kako ćete ući u zaleđenu radionicu?',
+        choices: [
+          { label: '🔍 Pažljivo pročitati tragove na pismu', stat: 'Mudrost', dc: 8, successText: 'Mudro! Pronašli ste skrivenu šifru na poleđini pisma i dobili +10 zvjezdica!', failText: 'Led je zaslijepio slova, ali ste ipak uspjeli otvoriti bravu uz malo truda.' },
+          { label: '🚪 Pokušati nježno otključati sporedni prozor', stat: 'Spretnost', dc: 9, successText: 'Spretnost se isplatila! Prozor se tiho otvorio i ušli ste bez buke (+10 zvjezdica).', failText: 'Krivulja leda je pukla, malo ste se poskliznuli, ali ste unutra!' }
+        ],
+        tasks: [
+          {
+            type: 'quiz',
+            question: 'Na vratima piše: „VESELI VILENJAK BRZO PAKIRA POKLONE.“ Koja je riječ u rečenici GLAGOL?',
+            options: ['VESELI', 'VILENJAK', 'PAKIRA', 'POKLONE'],
+            correct: 2,
+            hint: 'Glagol je riječ koja kazuje što netko RADI.'
+          },
+          {
+            type: 'quiz',
+            question: 'Ledena brava traži ispravno napisanu riječ. Koja je riječ napisana TOČNO?',
+            options: ['Božićnjak', 'Božičnjak', 'Bozicnjak', 'Božićnjakk'],
+            correct: 0,
+            hint: 'Riječ dolazi od riječi Božić (tvrdo ć na kraju, pa ć ostaje i u Božićnjak!).'
+          },
+          {
+            type: 'quiz',
+            question: 'Na zadnjem lokotu piše: „Zimi pada bijeli sn_eg i pokriva brijeg.“ Što treba upisati?',
+            options: ['snjeg', 'snijeg', 'snieg', 'sneg'],
+            correct: 1,
+            hint: 'Izgovara se dugi slog: sni-jeg (ije).'
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Šuma tisuću brojeva',
+        subject: 'Matematika',
+        emoji: '🌲',
+        bannerClass: 'scene-forest',
+        rewardItem: { icon: '☕', name: 'Topli kakao', desc: 'Grije srca junaka i daje energiju na ledenoj stazi.' },
+        intro: 'Pred vama se prostire tamna borova šuma i zaleđena rijeka. Na svakom drvetu svijetle brojevi! Samo točni računi pokazuju sigurne ledena polja preko rijeke.',
+        choicePrompt: 'Kako ćete prijeći zaleđenu rijeku?',
+        choices: [
+          { label: '🧮 Pratiti tragove brojeva na kori bora', stat: 'Mudrost', dc: 9, successText: 'Odličan plan! Vidite siguran put i dobivate +10 zvjezdica!', failText: 'Malo ste kružili, ali ste pronašli most.' },
+          { label: '🦌 Preskočiti najuži dio rijeke uz pomoć tima', stat: 'Snaga', dc: 10, successText: 'Kakav skok! Svi ste prešli suhih čizama (+10 zvjezdica)!', failText: 'Jedna čizma je upala u snijeg, ali ste nastavili hrabro!' }
+        ],
+        tasks: [
+          {
+            type: 'quiz',
+            question: 'Vilenjaci su zapakirali 8 kutija s po 7 autića. Koliko je to ukupno autića?',
+            options: ['48', '54', '56', '64'],
+            correct: 2,
+            hint: 'Izračunaj 8 × 7.'
+          },
+          {
+            type: 'quiz',
+            question: 'Djed Božićnjak ima 320 bombona i želi ih podijeliti na 4 jednake vrećice. Koliko bombona ide u svaku vrećicu?',
+            options: ['60', '70', '80', '90'],
+            correct: 2,
+            hint: 'Koliko je 32 : 4? Samo dodaj nulu!'
+          },
+          {
+            type: 'quiz',
+            question: 'Koji je broj 2 487 zaokružen na najbližu TISUĆICU?',
+            options: ['2 000', '2 500', '3 000', '2 400'],
+            correct: 0,
+            hint: 'Pogledaj znamenku stotica (4). Je li manja od 5?'
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: 'Ledena špilja Domovine',
+        subject: 'Priroda i društvo',
+        emoji: '🏔️',
+        bannerClass: 'scene-cave',
+        rewardItem: { icon: '🗺️', name: 'Karta Sjevernog pola', desc: 'Pokazuje tajni prolaz do Kristalne kule.' },
+        intro: 'U špilji vas dočekuje golemi, ali dobri Polarni Medo čuvar. „Samo onaj tko dobro poznaje svoju domovinu Hrvatsku i snalazi se u prostoru smije proći kroz moju špilju!“',
+        choicePrompt: 'Kako ćete se obratiti Polarnom Medi?',
+        choices: [
+          { label: '🐻 Ljubazno ga pozdraviti i pokazati kartu', stat: 'Mudrost', dc: 8, successText: 'Medo se nasmiješio i dao vam +10 zvjezdica!', failText: 'Medo je malo zijevnuo, ali ipak želi čuti vaše znanje.' },
+          { label: '🔦 Osvijetliti kristalne zidove špilje', stat: 'Magija', dc: 9, successText: 'Špilja je zasjala poput duge! Medo je oduševljen (+10 zvjezdica)!', failText: 'Svjetlo je bilo kratko, ali dovoljno za početak.' }
+        ],
+        tasks: [
+          {
+            type: 'quiz',
+            question: 'Ako stojite okrenuti prema SJEVERU, koja je strana svijeta vama IZA LEĐA?',
+            options: ['Istok', 'Zapad', 'Jug', 'Sjeveroistok'],
+            correct: 2,
+            hint: 'Suprotno od sjevera je...'
+          },
+          {
+            type: 'quiz',
+            question: 'Slavonija i Baranja (ravnice, žitnice, rijeke Drava i Dunav) dio su koje prirodne cjeline Hrvatske?',
+            options: ['Primorske Hrvatske', 'Gorske Hrvatske', 'Nizinske Hrvatske', 'Otočne Hrvatske'],
+            correct: 2,
+            hint: 'Tamo su široke nizine i ravnice.'
+          },
+          {
+            type: 'quiz',
+            question: 'Koja od navedenih rijeka teče u Primorskoj Hrvatskoj i ulijeva se u Jadransko more?',
+            options: ['Sava', 'Drava', 'Dunav', 'Krka'],
+            correct: 3,
+            hint: 'Poznata je po nacionalnom parku i prekrasnim slapovima.'
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: 'Most tajnih riječi',
+        subject: 'Engleski jezik',
+        emoji: '🌉',
+        bannerClass: 'scene-bridge',
+        rewardItem: { icon: '🔔', name: 'Zvono radosti', desc: 'Njegov zvuk razbija ledenu tišinu čarobnjaka Mrazomira.' },
+        intro: 'Na kraju špilje nalazi se čarobni ledeni most. Čuva ga veseli snjegović Frosty koji govori samo engleski! „Hello, brave friends! Answer my questions to cross the bridge!“',
+        choicePrompt: 'Kako ćete započeti razgovor s Frostyjem?',
+        choices: [
+          { label: '👋 Mahnuti i reći „Merry Christmas, Frosty!“', stat: 'Magija', dc: 7, successText: 'Frosty je oduševljen vašim izgovorom! (+10 zvjezdica)', failText: 'Frosty se nasmijao vašem naglasku i dao vam priliku.' },
+          { label: '⛄ Popraviti mu crveni šal na vjetru', stat: 'Spretnost', dc: 8, successText: 'Frosty kaže: „Thank you very much!“ (+10 zvjezdica)', failText: 'Šal je malo zalepršao, ali Frosty je sretan.' }
+        ],
+        tasks: [
+          {
+            type: 'quiz',
+            question: 'Što na hrvatskom znači božićna čestitka „Merry Christmas and a Happy New Year!“?',
+            options: ['Dobar dan i laku noć!', 'Sretan Božić i sretna Nova godina!', 'Volim snijeg i sanjke!', 'Gdje je moj poklon?'],
+            correct: 1,
+            hint: 'Merry = Sretan, Christmas = Božić.'
+          },
+          {
+            type: 'quiz',
+            question: 'Koje su boje u engleskom nizu: „RED, GREEN and GOLD“?',
+            options: ['Plava, žuta i bijela', 'Crvena, zelena i zlatna', 'Ljubičasta, crna i siva', 'Narančasta, smeđa i roza'],
+            correct: 1,
+            hint: 'To su najpoznatije božićne boje!'
+          },
+          {
+            type: 'quiz',
+            question: 'Frosty pita: „What time is it?“ Ako kazaljke pokazuju točno 9:00 sati, što ćete odgovoriti?',
+            options: ['It is nine o’clock.', 'It is six o’clock.', 'It is twelve o’clock.', 'It is ten o’clock.'],
+            correct: 0,
+            hint: 'Broj 9 na engleskom je nine.'
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: 'Dvorana Zvukova i Boja',
+        subject: 'Likovna, Glazbena i TZK',
+        emoji: '🎨',
+        bannerClass: 'scene-hall',
+        rewardItem: { icon: '🔮', name: 'Čarobna leća', desc: 'Otkriva slabu točku ledenog štita u Kristalnoj kuli!' },
+        intro: 'Ušli ste u čarobnu dvoranu punu kristalnih svjetiljki i zvona! Da biste otključali stubište prema vrhu kule, morate obojiti svjetiljku, prepoznati pjesmu i preskočiti snježne nanose cijelim tijelom!',
+        choicePrompt: 'Koji dio dvorane prvo istražujete?',
+        choices: [
+          { label: '🎵 Poslušati zvonjavu kristalnih zvona', stat: 'Mudrost', dc: 8, successText: 'Čujete prekrasnu melodiju! (+10 zvjezdica)', failText: 'Zvona malo odzvanjaju, ali spremni ste za zadatak.' },
+          { label: '🎨 Pogledati paletu čarobnih boja na stolu', stat: 'Spretnost', dc: 8, successText: 'Boje sjaje kao prave svjećice! (+10 zvjezdica)', failText: 'Kist je malo sklizak, ali uspijevate.' }
+        ],
+        tasks: [
+          {
+            type: 'quiz',
+            question: 'LIKOVNA KULTURA: Želimo obojiti čarobnu svjetiljku da grije ledenu dvoranu. Koje su boje TOPLIH tonova?',
+            options: ['Plava, zelena i ljubičasta', 'Crvena, narančasta i žuta', 'Siva, bijela i plava', 'Crna, plava i srebrna'],
+            correct: 1,
+            hint: 'Sjeti se boja vatre i sunca!'
+          },
+          {
+            type: 'quiz',
+            question: 'GLAZBENA KULTURA: Koja poznata božićna pjesma počinje stihovima: „Tiha noć, sveta noć, ponoć je, spava sve...“?',
+            options: ['Zvončići', 'Tiha noć', 'Radujte se narodi', 'Svim na zemlji'],
+            correct: 1,
+            hint: 'Odgovor se skriva u samom početku stiha!'
+          },
+          {
+            type: 'physical',
+            title: 'TZK ZADATAK ZA CIJELI RAZRED: Skok preko snježnih nanosa!',
+            instruction: 'Svi učenici ustanite pokraj svojih klupa! Da biste izbjegli kristalne kugle čarobnjaka Mrazomira, zajedno napravite:\n• 5 velikih „zvijezda“ skokova (jumping jacks)\n• 5 sekundi stajanja na jednoj nozi kao sob Rudko!\nKad cijeli razred završi, učitelj/ica neka klikne gumb ispod.',
+            buttonText: '✅ Cijeli razred je uspio! (+15 zvjezdica)'
+          }
+        ]
+      },
+      {
+        id: 6,
+        title: 'Kristalna kula i Čarobnjak Mrazomir',
+        subject: 'Velika završna bitka • Sveznalica',
+        emoji: '🏰',
+        bannerClass: 'scene-boss',
+        isBoss: true,
+        intro: 'Na vrhu Kristalne kule stoji ledeni čarobnjak Mrazomir! Iza njega, iza debelih ledenih rešetaka, maše vam Djed Božićnjak! „Nikada nećete otopiti moj ledeni štit!“ viče Mrazomir. Rješavajte pitanja iz svih predmeta, bacajte D20 kocku i koristite moći svojih junaka da srušite njegov štit sa 100 na 0!',
+        bossQuestions: [
+          {
+            subject: 'Hrvatski jezik',
+            question: 'U rečenici „Maleni sob brzo trči“, koja je riječ PRIDJEV?',
+            options: ['Maleni', 'sob', 'brzo', 'trči'],
+            correct: 0,
+            hint: 'Pridjev opisuje kakav je netko (kakav je sob?).'
+          },
+          {
+            subject: 'Matematika',
+            question: 'Koliko je 9 × 6 + 6?',
+            options: ['54', '60', '64', '58'],
+            correct: 1,
+            hint: 'Prvo pomnoži 9 × 6 = 54, zatim dodaj 6.'
+          },
+          {
+            subject: 'Priroda i društvo',
+            question: 'Koji je glavni grad Republike Hrvatske?',
+            options: ['Split', 'Osijek', 'Rijeka', 'Zagreb'],
+            correct: 3,
+            hint: 'Nalazi se u središnjoj/nizinskoj Hrvatskoj.'
+          },
+          {
+            subject: 'Engleski jezik',
+            question: 'Kako se na engleskom kaže „Snjegović“?',
+            options: ['Santa Claus', 'Snowman', 'Reindeer', 'Christmas tree'],
+            correct: 1,
+            hint: 'Snow (snijeg) + man (čovjek).'
+          },
+          {
+            subject: 'Likovna kultura',
+            question: 'Koje su tri OSNOVNE boje (koje se ne mogu dobiti miješanjem drugih boja)?',
+            options: ['Zelena, narančasta, ljubičasta', 'Crvena, žuta, plava', 'Crna, bijela, siva', 'Zelena, žuta, crvena'],
+            correct: 1,
+            hint: 'Od njih nastaju sve ostale boje.'
+          },
+          {
+            subject: 'Matematika',
+            question: 'Ako je u jednom satu 60 minuta, koliko minuta imaju 2 i pol sata?',
+            options: ['120 minuta', '140 minuta', '150 minuta', '160 minuta'],
+            correct: 2,
+            hint: '60 + 60 + 30 = ?'
+          }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       3. GAME STATE
+       ===================================================================== */
+    let state = {
+      teamName: 'Čuvari Božića 4. razred',
+      selectedHeroIds: ['vid', 'zora', 'rudko', 'medo'],
+      heroes: [],
+      chapterIdx: 0,
+      phase: 'choice', // 'choice' | 'task' | 'boss' | 'done'
+      taskIdx: 0,
+      bossQIdx: 0,
+      bossHP: 100,
+      hearts: 5,
+      maxHearts: 5,
+      stars: 0,
+      inventory: [],
+      rollsCount: 0,
+      elapsedSeconds: 0,
+      timerPaused: false,
+      timerInterval: null,
+      diceCallback: null,
+      diceBonus: 0
+    };
+
+    /* =====================================================================
+       4. INITIALIZATION & AMBIENT SNOW
+       ===================================================================== */
+    function initSnow() {
+      const container = document.getElementById('snow-layer');
+      const glyphs = ['❄', '❅', '❆', '•'];
+      for (let i = 0; i < 28; i++) {
+        const el = document.createElement('div');
+        el.className = 'snowflake';
+        el.textContent = glyphs[i % glyphs.length];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.fontSize = (0.7 + Math.random() * 1.1) + 'rem';
+        el.style.animationDuration = (9 + Math.random() * 14) + 's';
+        el.style.animationDelay = (-Math.random() * 15) + 's';
+        container.appendChild(el);
+      }
+    }
+
+    function showScreen(id) {
+      ['screen-title', 'screen-select', 'screen-game', 'screen-finale'].forEach(s => {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
+      });
+      const showHud = id === 'screen-game';
+      document.getElementById('hud-bar').classList.toggle('hidden', !showHud);
+    }
+
+    function goToSelectScreen() {
+      getAudioCtx();
+      renderHeroGrid();
+      showScreen('screen-select');
+    }
+
+    /* =====================================================================
+       5. CHARACTER SELECTION
+       ===================================================================== */
+    function renderHeroGrid() {
+      const grid = document.getElementById('hero-grid');
+      grid.innerHTML = '';
+      HERO_TEMPLATES.forEach(hero => {
+        const isSelected = state.selectedHeroIds.includes(hero.id);
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-4 border-3 transition cursor-pointer relative ${
+          isSelected
+            ? 'bg-amber-50 border-[#b8871c] ring-4 ring-amber-300/70 shadow-lg scale-[1.01]'
+            : 'bg-white/75 border-amber-200 hover:border-amber-400 opacity-90'
+        }`;
+        card.onclick = () => toggleHeroSelection(hero.id);
+
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${hero.color} flex items-center justify-center text-4xl shadow-md shrink-0 border-2 border-amber-300/70">
+              ${hero.emoji}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xl font-black text-[#5c1623] truncate">${hero.name}</h3>
+                <span class="text-2xl">${isSelected ? '✅' : '⬜'}</span>
+              </div>
+              <div class="text-sm font-extrabold text-[#14362d]">${hero.role}</div>
+              <div class="mt-2 grid grid-cols-2 gap-1 text-xs font-bold text-[#3b2819]">
+                <span class="bg-amber-100 rounded px-1.5 py-0.5">💪 Snaga: ${hero.stats.snaga}</span>
+                <span class="bg-sky-100 rounded px-1.5 py-0.5">📘 Mudrost: ${hero.stats.mudrost}</span>
+                <span class="bg-emerald-100 rounded px-1.5 py-0.5">⚡ Spretnost: ${hero.stats.spretnost}</span>
+                <span class="bg-purple-100 rounded px-1.5 py-0.5">✨ Magija: ${hero.stats.magija}</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3 pt-2 border-t border-amber-200 text-sm font-semibold text-[#4a3423]">
+            <span class="font-extrabold text-[#6e1c2b]">Moć:</span> ${hero.powerName} — ${hero.powerDesc}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      const count = state.selectedHeroIds.length;
+      document.getElementById('selected-count').textContent = count;
+      document.getElementById('start-quest-btn').disabled = count < 3 || count > 5;
+    }
+
+    function toggleHeroSelection(id) {
+      const idx = state.selectedHeroIds.indexOf(id);
+      if (idx >= 0) {
+        state.selectedHeroIds.splice(idx, 1);
+      } else {
+        if (state.selectedHeroIds.length >= 5) return;
+        state.selectedHeroIds.push(id);
+      }
+      playTone(idx >= 0 ? 330 : 520, 0.1, 'triangle', 0.1);
+      renderHeroGrid();
+    }
+
+    function selectRecommendedTeam() {
+      state.selectedHeroIds = ['vid', 'zora', 'rudko', 'medo'];
+      sfxCorrect();
+      renderHeroGrid();
+    }
+
+    /* =====================================================================
+       6. START ADVENTURE & TIMER
+       ===================================================================== */
+    function startAdventure() {
+      const nameInput = document.getElementById('team-name-input').value.trim();
+      state.teamName = nameInput || 'Čuvari Božića 4. razred';
+      state.heroes = HERO_TEMPLATES
+        .filter(h => state.selectedHeroIds.includes(h.id))
+        .map(h => ({ ...h, powerUsed: false }));
+      state.chapterIdx = 0;
+      state.phase = 'choice';
+      state.taskIdx = 0;
+      state.bossQIdx = 0;
+      state.bossHP = 100;
+      state.hearts = 5;
+      state.stars = 0;
+      state.inventory = [];
+      state.rollsCount = 0;
+      state.elapsedSeconds = 0;
+      state.timerPaused = false;
+      state.diceBonus = 0;
+
+      startTimer();
+      sfxFanfare();
+      showScreen('screen-game');
+      renderChapter();
+    }
+
+    function startTimer() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        if (!state.timerPaused) {
+          state.elapsedSeconds++;
+          document.getElementById('hud-timer').textContent = formatTime(state.elapsedSeconds);
+        }
+      }, 1000);
+    }
+
+    function toggleTimerPause() {
+      state.timerPaused = !state.timerPaused;
+      document.getElementById('timer-icon').textContent = state.timerPaused ? '⏸️' : '⏱️';
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    /* =====================================================================
+       7. HUD & TEAM STRIP RENDERING
+       ===================================================================== */
+    function updateHUD() {
+      const chNum = Math.min(state.chapterIdx + 1, 7);
+      document.getElementById('hud-stage-label').textContent = `Poglavlje ${chNum} / 7`;
+      document.getElementById('hud-hearts').textContent = '❤️'.repeat(state.hearts) + '🖤'.repeat(Math.max(0, state.maxHearts - state.hearts));
+      document.getElementById('hud-stars').textContent = state.stars;
+      document.getElementById('hud-inv-count').textContent = state.inventory.length;
+
+      // Progress dots
+      const dots = document.getElementById('hud-dots');
+      dots.innerHTML = '';
+      for (let i = 0; i < 7; i++) {
+        const d = document.createElement('span');
+        d.className = `w-3 h-3 rounded-full border border-amber-300/70 ${
+          i < state.chapterIdx ? 'bg-emerald-400' : i === state.chapterIdx ? 'bg-amber-400 scale-125' : 'bg-slate-700'
+        }`;
+        dots.appendChild(d);
+      }
+
+      // Active Team Strip
+      const strip = document.getElementById('team-strip');
+      strip.innerHTML = `<span class="text-amber-300 font-black text-sm mr-1">🛡️ ${state.teamName}:</span>`;
+      state.heroes.forEach(hero => {
+        const btn = document.createElement('button');
+        btn.className = `flex items-center gap-1.5 rounded-xl px-3 py-1 text-sm font-bold border transition ${
+          hero.powerUsed
+            ? 'bg-slate-800/70 text-slate-400 border-slate-600 line-through cursor-not-allowed'
+            : 'bg-amber-500/20 hover:bg-amber-500/40 text-amber-100 border-amber-300/60 cursor-pointer'
+        }`;
+        btn.disabled = hero.powerUsed;
+        btn.title = `${hero.powerName}: ${hero.powerDesc}`;
+        btn.innerHTML = `<span class="text-lg">${hero.emoji}</span><span>${hero.name}</span><span class="text-xs text-amber-300">(${hero.powerUsed ? 'iskorišteno' : 'Moć!'})</span>`;
+        btn.onclick = () => useHeroPower(hero);
+        strip.appendChild(btn);
+      });
+    }
+
+    function useHeroPower(hero) {
+      if (hero.powerUsed) return;
+      hero.powerUsed = true;
+      sfxFanfare();
+      let msg = `✨ ${hero.name} koristi moć „${hero.powerName}“! `;
+      const ch = CHAPTERS[state.chapterIdx];
+      if (ch && ch.isBoss) {
+        const dmg = 14;
+        state.bossHP = Math.max(0, state.bossHP - dmg);
+        updateBossHP();
+        shakeScreen();
+        msg += `Mrazomirov štit gubi ${dmg} bodova!`;
+        if (state.bossHP <= 0) {
+          showFeedback('success', msg + ' ŠTIT JE RAZBIJEN! 🎉');
+          setTimeout(goToFinale, 1200);
+          updateHUD();
+          return;
+        }
+      } else if (state.hearts < state.maxHearts) {
+        state.hearts++;
+        msg += 'Timu je vraćeno +1 srce! ❤️';
+      } else {
+        state.diceBonus += 3;
+        state.stars += 10;
+        msg += 'Dobili ste +3 bonus na iduće bacanje kocke i +10 zvjezdica! ⭐';
+      }
+      showFeedback('success', msg);
+      updateHUD();
+    }
+
+    /* =====================================================================
+       8. CHAPTER RENDERING ENGINE
+       ===================================================================== */
+    function renderChapter() {
+      const ch = CHAPTERS[state.chapterIdx];
+      if (!ch) {
+        goToFinale();
+        return;
+      }
+      updateHUD();
+
+      document.getElementById('scene-banner').className = `${ch.bannerClass} p-5 sm:p-7 text-white relative overflow-hidden`;
+      document.getElementById('scene-emoji').textContent = ch.emoji;
+      document.getElementById('scene-subject-badge').textContent = `Poglavlje ${ch.id} • ${ch.subject}`;
+      document.getElementById('scene-title').textContent = ch.title;
+      document.getElementById('story-box').textContent = ch.intro;
+
+      const bossBox = document.getElementById('boss-hp-container');
+      bossBox.classList.toggle('hidden', !ch.isBoss);
+      if (ch.isBoss) updateBossHP();
+
+      hideFeedback();
+      document.getElementById('next-action-row').classList.add('hidden');
+
+      if (ch.isBoss) {
+        state.phase = 'boss';
+        renderBossQuestion();
+      } else if (state.phase === 'choice') {
+        renderChoiceStep(ch);
+      } else {
+        renderTaskStep(ch);
+      }
+    }
+
+    function updateBossHP() {
+      document.getElementById('boss-hp-text').textContent = `${state.bossHP} / 100`;
+      document.getElementById('boss-hp-bar').style.width = `${Math.max(0, state.bossHP)}%`;
+    }
+
+    function renderChoiceStep(ch) {
+      const area = document.getElementById('interaction-area');
+      area.innerHTML = `
+        <div class="text-xl sm:text-2xl font-black text-[#5c1623] mb-2">⚔️ ${ch.choicePrompt}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="choice-buttons"></div>
+      `;
+      const grid = document.getElementById('choice-buttons');
+      ch.choices.forEach((choice, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'bg-white hover:bg-amber-50 border-3 border-amber-400 rounded-2xl p-5 text-left shadow-md transition hover:-translate-y-1 cursor-pointer';
+        btn.innerHTML = `
+          <div class="text-lg sm:text-xl font-black text-[#2b1d12]">${choice.label}</div>
+          <div class="mt-2 inline-flex items-center gap-2 text-sm font-extrabold bg-[#14362d] text-amber-200 px-3 py-1 rounded-full">
+            <span>🎲 Provjera: ${choice.stat}</span>
+            <span>(cilj ≥ ${choice.dc})</span>
+          </div>
+        `;
+        btn.onclick = () => {
+          document.querySelectorAll('#choice-buttons button').forEach(b => b.disabled = true);
+          openDiceModal(`Bacite D20 za: ${choice.stat} (cilj ≥ ${choice.dc})`, (rolled) => {
+            const total = rolled + state.diceBonus;
+            state.diceBonus = 0;
+            if (total >= choice.dc || rolled === 20) {
+              state.stars += 10;
+              sfxCorrect();
+              showFeedback('success', `🎲 Bacili ste ${total}! ${choice.successText}`);
+            } else {
+              sfxWrong();
+              showFeedback('warn', `🎲 Bacili ste ${total}. ${choice.failText}`);
+            }
+            updateHUD();
+            showNextButton('Kreni na zadatke →');
+          });
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderTaskStep(ch) {
+      const task = ch.tasks[state.taskIdx];
+      const area = document.getElementById('interaction-area');
+      hideFeedback();
+      document.getElementById('next-action-row').classList.add('hidden');
+
+      if (task.type === 'physical') {
+        area.innerHTML = `
+          <div class="bg-emerald-50 border-3 border-emerald-500 rounded-3xl p-6 text-center space-y-4">
+            <div class="text-5xl">🤸‍♂️🦌</div>
+            <h3 class="text-2xl sm:text-3xl font-black text-emerald-900">${task.title}</h3>
+            <p class="text-lg sm:text-xl font-bold text-emerald-950 whitespace-pre-line leading-relaxed max-w-2xl mx-auto">${task.instruction}</p>
+            <button id="physical-done-btn" class="btn-pine px-8 py-4 rounded-2xl text-xl font-black cursor-pointer">
+              ${task.buttonText}
+            </button>
+          </div>
+        `;
+        document.getElementById('physical-done-btn').onclick = () => {
+          state.stars += 15;
+          sfxFanfare();
+          document.getElementById('physical-done-btn').disabled = true;
+          showFeedback('success', 'Bravo cijeli 4. razred! Izbjegli ste sve kristale i zaradili +15 zvjezdica!');
+          updateHUD();
+          showNextButton('Završi poglavlje →');
+        };
+        return;
+      }
+
+      // Standard Quiz Task
+      area.innerHTML = `
+        <div class="flex items-center justify-between text-sm font-extrabold text-[#6e1c2b] uppercase tracking-wider">
+          <span>Zadatak ${state.taskIdx + 1} od ${ch.tasks.length}</span>
+          <span>${ch.subject}</span>
+        </div>
+        <div class="bg-white border-2 border-amber-300 rounded-2xl p-5 text-xl sm:text-2xl font-extrabold text-[#2b1d12] leading-snug shadow-sm">
+          ${task.question}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="quiz-options"></div>
+      `;
+
+      const optGrid = document.getElementById('quiz-options');
+      const letters = ['A', 'B', 'C', 'D'];
+      task.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'bg-white hover:bg-amber-50 border-3 border-amber-400/80 rounded-2xl p-4 text-left text-lg sm:text-xl font-extrabold text-[#2b1d12] shadow transition hover:-translate-y-0.5 flex items-center gap-3 cursor-pointer';
+        btn.innerHTML = `<span class="w-9 h-9 rounded-xl bg-[#6e1c2b] text-amber-200 flex items-center justify-center shrink-0 font-black">${letters[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => handleQuizAnswer(btn, i, task);
+        optGrid.appendChild(btn);
+      });
+    }
+
+    function handleQuizAnswer(btn, chosenIdx, task) {
+      if (chosenIdx === task.correct) {
+        btn.className = 'bg-emerald-100 border-3 border-emerald-600 rounded-2xl p-4 text-left text-lg sm:text-xl font-extrabold text-emerald-950 shadow flex items-center gap-3';
+        document.querySelectorAll('#quiz-options button').forEach(b => b.disabled = true);
+        state.stars += 10;
+        sfxCorrect();
+        showFeedback('success', '🎉 Točno! Sjajno znanje! (+10 čarobnih zvjezdica)');
+        updateHUD();
+        const ch = CHAPTERS[state.chapterIdx];
+        const isLastTask = state.taskIdx >= ch.tasks.length - 1;
+        showNextButton(isLastTask ? 'Pokupi nagradu i nastavi →' : 'Sljedeći zadatak →');
+      } else {
+        btn.className = 'bg-rose-100 border-3 border-rose-500 rounded-2xl p-4 text-left text-lg sm:text-xl font-extrabold text-rose-950 flex items-center gap-3 opacity-70';
+        btn.disabled = true;
+        if (state.hearts > 1) state.hearts--;
+        sfxWrong();
+        shakeScreen();
+        showFeedback('error', `Pokušajte ponovo! 💡 Pomoć: ${task.hint}`);
+        updateHUD();
+      }
+    }
+
+    function renderBossQuestion() {
+      const ch = CHAPTERS[state.chapterIdx];
+      const q = ch.bossQuestions[state.bossQIdx % ch.bossQuestions.length];
+      hideFeedback();
+      document.getElementById('next-action-row').classList.add('hidden');
+
+      const area = document.getElementById('interaction-area');
+      area.innerHTML = `
+        <div class="flex items-center justify-between text-sm font-extrabold text-indigo-900 uppercase tracking-wider">
+          <span>⚔️ Napad na Mrazomira • Pitanje ${state.bossQIdx + 1}</span>
+          <span class="bg-indigo-100 text-indigo-900 px-3 py-0.5 rounded-full">${q.subject}</span>
+        </div>
+        <div class="bg-white border-2 border-cyan-500 rounded-2xl p-5 text-xl sm:text-2xl font-extrabold text-[#162447] shadow-sm">
+          ${q.question}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="boss-options"></div>
+      `;
+
+      const optGrid = document.getElementById('boss-options');
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'bg-white hover:bg-cyan-50 border-3 border-cyan-600/70 rounded-2xl p-4 text-left text-lg sm:text-xl font-extrabold text-[#162447] shadow flex items-center gap-3 cursor-pointer';
+        btn.innerHTML = `<span class="w-9 h-9 rounded-xl bg-cyan-900 text-cyan-200 flex items-center justify-center shrink-0 font-black">${letters[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => handleBossAnswer(btn, i, q);
+        optGrid.appendChild(btn);
+      });
+    }
+
+    function handleBossAnswer(btn, chosenIdx, q) {
+      if (chosenIdx === q.correct) {
+        document.querySelectorAll('#boss-options button').forEach(b => b.disabled = true);
+        sfxCorrect();
+        openDiceModal('Točan odgovor! Bacite D20 za snagu udarca na Mrazomira!', (rolled) => {
+          const damage = rolled + 12 + state.diceBonus;
+          state.diceBonus = 0;
+          state.bossHP = Math.max(0, state.bossHP - damage);
+          state.stars += 15;
+          updateBossHP();
+          shakeScreen();
+          updateHUD();
+
+          if (state.bossHP <= 0) {
+            sfxFanfare();
+            showFeedback('success', `💥 KRITIČNI UDARAC (-${damage})! Ledeni štit čarobnjaka Mrazomira se raspao! Djed Božićnjak je slobodan!`);
+            showNextButton('Oslobodi Djeda Božićnjaka! 🎉');
+          } else {
+            showFeedback('success', `⚡ Odlično bacanje (${rolled})! Mrazomirov štit gubi -${damage} bodova! Preostalo: ${state.bossHP}.`);
+            showNextButton('Sljedeći napad →');
+          }
+        });
+      } else {
+        btn.disabled = true;
+        btn.className = 'bg-rose-100 border-3 border-rose-500 rounded-2xl p-4 text-left text-lg sm:text-xl font-extrabold text-rose-950 flex items-center gap-3 opacity-70';
+        if (state.hearts > 1) state.hearts--;
+        sfxWrong();
+        shakeScreen();
+        showFeedback('error', `Mrazomir se nasmijao: „Hladno, hladno!“ 💡 Pomoć: ${q.hint}`);
+        updateHUD();
+      }
+    }
+
+    function handleNextStep() {
+      const ch = CHAPTERS[state.chapterIdx];
+      if (ch.isBoss) {
+        if (state.bossHP <= 0) {
+          goToFinale();
+        } else {
+          state.bossQIdx++;
+          renderBossQuestion();
+        }
+        return;
+      }
+
+      if (state.phase === 'choice') {
+        state.phase = 'task';
+        state.taskIdx = 0;
+        renderTaskStep(ch);
+      } else if (state.phase === 'task') {
+        if (state.taskIdx < ch.tasks.length - 1) {
+          state.taskIdx++;
+          renderTaskStep(ch);
+        } else {
+          // Chapter finished! Give reward item
+          if (ch.rewardItem && !state.inventory.some(i => i.name === ch.rewardItem.name)) {
+            state.inventory.push(ch.rewardItem);
+            sfxFanfare();
+          }
+          state.chapterIdx++;
+          state.phase = 'choice';
+          state.taskIdx = 0;
+          renderChapter();
+        }
+      }
+    }
+
+    /* =====================================================================
+       9. FINALE & CONFETTI
+       ===================================================================== */
+    function goToFinale() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      document.getElementById('finale-team-name').textContent = state.teamName;
+      document.getElementById('final-time').textContent = formatTime(state.elapsedSeconds);
+      document.getElementById('final-stars').textContent = state.stars;
+      document.getElementById('final-rolls').textContent = state.rollsCount;
+      document.getElementById('final-hearts').textContent = `${state.hearts} / ${state.maxHearts}`;
+
+      const heroBox = document.getElementById('finale-heroes');
+      heroBox.innerHTML = '';
+      state.heroes.forEach(h => {
+        const chip = document.createElement('span');
+        chip.className = 'bg-[#14362d] text-amber-100 px-4 py-1.5 rounded-full font-bold text-base border border-amber-300/70';
+        chip.textContent = `${h.emoji} ${h.name}`;
+        heroBox.appendChild(chip);
+      });
+
+      sfxFanfare();
+      showScreen('screen-finale');
+      spawnConfetti();
+    }
+
+    function spawnConfetti() {
+      const colors = ['#f0c050', '#d9384a', '#237a57', '#5ec2e6', '#ffffff'];
+      for (let i = 0; i < 65; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.borderRadius = i % 2 === 0 ? '50%' : '2px';
+        piece.style.animationDuration = (2.5 + Math.random() * 3) + 's';
+        piece.style.animationDelay = (Math.random() * 1.2) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 6000);
+      }
+    }
+
+    function restartGame() {
+      showScreen('screen-select');
+      renderHeroGrid();
+    }
+
+    /* =====================================================================
+       10. MODALS, DICE ROLLER & TEACHER TOOLS
+       ===================================================================== */
+    function openDiceModal(contextText = 'Kliknite za bacanje čarobne D20 kocke!', callback = null) {
+      state.diceCallback = callback;
+      document.getElementById('dice-context').textContent = contextText;
+      document.getElementById('dice-result-text').textContent = '';
+      document.getElementById('dice-roll-btn').disabled = false;
+      document.getElementById('dice-modal').classList.remove('hidden');
+    }
+
+    function rollD20() {
+      const btn = document.getElementById('dice-roll-btn');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      sfxDice();
+      const vis = document.getElementById('dice-visual');
+      const numEl = document.getElementById('dice-number');
+      vis.classList.add('dice-rolling');
+
+      let ticks = 0;
+      const anim = setInterval(() => {
+        numEl.textContent = Math.floor(Math.random() * 20) + 1;
+        ticks++;
+        if (ticks >= 8) {
+          clearInterval(anim);
+          vis.classList.remove('dice-rolling');
+          const rolled = Math.floor(Math.random() * 20) + 1;
+          numEl.textContent = rolled;
+          state.rollsCount++;
+
+          const resEl = document.getElementById('dice-result-text');
+          if (rolled === 20) {
+            resEl.textContent = '🌟 KRITIČNIH 20! Čarobni pogodak!';
+            sfxFanfare();
+          } else if (rolled === 1) {
+            resEl.textContent = '❄️ Auč, 1! Ali timski duh ne odustaje!';
+          } else {
+            resEl.textContent = `Dobili ste: ${rolled}${state.diceBonus ? ` (+${state.diceBonus} bonus)` : ''}!`;
+          }
+
+          if (state.diceCallback) {
+            const cb = state.diceCallback;
+            state.diceCallback = null;
+            setTimeout(() => {
+              closeModal('dice-modal');
+              cb(rolled);
+            }, 1150);
+          } else {
+            btn.disabled = false;
+          }
+        }
+      }, 75);
+    }
+
+    function openInventoryModal() {
+      const list = document.getElementById('inventory-list');
+      if (state.inventory.length === 0) {
+        list.innerHTML = `<div class="col-span-2 text-center text-[#5a412d] font-bold py-6">Torba je zasad prazna. Završite poglavlja da prikupite čarobne predmete!</div>`;
+      } else {
+        list.innerHTML = state.inventory.map(item => `
+          <div class="bg-amber-100/80 border-2 border-amber-400 rounded-2xl p-3 flex items-start gap-3">
+            <span class="text-3xl">${item.icon}</span>
+            <div>
+              <div class="font-black text-[#5c1623]">${item.name}</div>
+              <div class="text-xs font-bold text-[#4a3423]">${item.desc}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('inventory-modal').classList.remove('hidden');
+    }
+
+    function openTeacherGuideModal() {
+      document.getElementById('teacher-guide-modal').classList.remove('hidden');
+    }
+
+    function openTeacherSkipModal() {
+      document.getElementById('teacher-skip-modal').classList.remove('hidden');
+    }
+
+    function teacherRestoreHearts() {
+      state.hearts = state.maxHearts;
+      sfxCorrect();
+      updateHUD();
+      closeModal('teacher-skip-modal');
+    }
+
+    function teacherAddStars() {
+      state.stars += 20;
+      sfxCorrect();
+      updateHUD();
+      closeModal('teacher-skip-modal');
+    }
+
+    function teacherSkipCurrent() {
+      closeModal('teacher-skip-modal');
+      const ch = CHAPTERS[state.chapterIdx];
+      if (!ch) return;
+      if (ch.isBoss) {
+        state.bossHP = 0;
+        updateBossHP();
+        goToFinale();
+      } else {
+        state.chapterIdx++;
+        state.phase = 'choice';
+        state.taskIdx = 0;
+        renderChapter();
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function showFeedback(type, msg) {
+      const box = document.getElementById('feedback-box');
+      box.classList.remove('hidden');
+      box.textContent = msg;
+      if (type === 'success') {
+        box.className = 'rounded-2xl p-4 sm:p-5 text-lg font-extrabold border-2 bg-emerald-100 border-emerald-600 text-emerald-950';
+      } else if (type === 'warn') {
+        box.className = 'rounded-2xl p-4 sm:p-5 text-lg font-extrabold border-2 bg-amber-100 border-amber-500 text-amber-950';
+      } else {
+        box.className = 'rounded-2xl p-4 sm:p-5 text-lg font-extrabold border-2 bg-rose-100 border-rose-500 text-rose-950';
+      }
+    }
+
+    function hideFeedback() {
+      document.getElementById('feedback-box').classList.add('hidden');
+    }
+
+    function showNextButton(label) {
+      const row = document.getElementById('next-action-row');
+      document.getElementById('next-step-btn').innerHTML = `<span>${label}</span>`;
+      row.classList.remove('hidden');
+    }
+
+    function shakeScreen() {
+      const card = document.getElementById('scene-card');
+      card.classList.remove('shake-effect');
+      void card.offsetWidth;
+      card.classList.add('shake-effect');
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      initSnow();
+    });
+  </script>
+</body>
+</html>
