@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mali detektivi tehnologije – Troubleshooting izazov!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Nunito (odlična podrška za č, ć, ž, š, đ) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        },
+                        funYellow: '#facc15',
+                        funGreen: '#22c55e',
+                        funPurple: '#a855f7',
+                        funOrange: '#f97316',
+                        funRed: '#ef4444'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 50%, #fef9c3 100%);
+            min-height: 100vh;
+        }
+
+        /* Blage animacije za kartice i gumbe */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(14, 165, 233, 0.15);
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        /* Prilagođeni scrollbar za navigaciju zadataka na manjim ekranima */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col items-center p-3 sm:p-6 md:p-8">
+
+    <!-- Glavni kontejner aplikacije -->
+    <div class="w-full max-w-4xl flex flex-col gap-5">
+        
+        <!-- Zaglavlje -->
+        <header class="bg-white/90 backdrop-blur-md rounded-3xl shadow-lg border-2 border-white p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4 text-center sm:text-left">
+                <div class="text-4xl sm:text-5xl bg-brand-100 p-3 rounded-2xl animate-float select-none">
+                    🕵️‍♂️
+                </div>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-black text-brand-700 leading-tight">
+                        Mali detektivi tehnologije
+                    </h1>
+                    <p class="text-sm sm:text-base font-bold text-slate-500">
+                        Troubleshooting izazov za 4. razred! 🚀
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Brojač bodova -->
+            <div id="score-badge" class="hidden sm:flex items-center gap-2 bg-amber-100 border-2 border-amber-300 text-amber-800 px-4 py-2 rounded-2xl font-extrabold text-lg shadow-sm">
+                <span>⭐</span>
+                <span id="header-score">0 / 10</span>
+            </div>
+        </header>
+
+        <!-- Traka napretka i navigacija -->
+        <div id="progress-container" class="bg-white/90 backdrop-blur-md rounded-3xl shadow-md border-2 border-white p-4 flex flex-col gap-3">
+            <div class="flex justify-between items-center text-sm font-extrabold text-slate-600 px-1">
+                <span id="progress-text">Napredak: 0 / 10 riješenih zadataka</span>
+                <span id="mobile-score" class="sm:hidden text-amber-600">⭐ 0</span>
+            </div>
+            
+            <!-- Progress bar -->
+            <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden shadow-inner">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-brand-500 via-purple-500 to-emerald-500 rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+            </div>
+
+            <!-- Brza navigacija po brojevima zadataka -->
+            <div id="task-nav" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1 pb-1">
+                <!-- Gumbi 1-10 se generiraju putem JS -->
+            </div>
+        </div>
+
+        <!-- Glavna kartica sa zadatkom -->
+        <main id="quiz-card" class="bg-white rounded-3xl shadow-xl border-4 border-white p-5 sm:p-8 animate-pop">
+            <!-- Dinamički sadržaj zadatka -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <span id="task-category" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider bg-brand-100 text-brand-700">
+                    Kategorija
+                </span>
+                <span id="task-number" class="text-sm font-extrabold text-slate-400">
+                    Zadatak 1 od 10
+                </span>
+            </div>
+
+            <!-- Naslov i ikona problema -->
+            <div class="flex items-center gap-4 mb-5">
+                <div id="task-icon" class="text-5xl sm:text-6xl bg-slate-100 p-3 rounded-2xl shadow-inner select-none">
+                    🖱️
+                </div>
+                <h2 id="task-title" class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight">
+                    Naslov zadatka
+                </h2>
+            </div>
+
+            <!-- Priča / situacija -->
+            <div class="bg-sky-50 border-l-4 border-brand-500 rounded-r-2xl p-4 sm:p-5 mb-6 text-slate-700 text-base sm:text-lg font-semibold leading-relaxed">
+                <p id="task-story">Priča zadatka...</p>
+            </div>
+
+            <!-- Gumb za savjet (Hint) -->
+            <div class="mb-6">
+                <button id="hint-btn" onclick="toggleHint()" class="inline-flex items-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-800 font-extrabold px-4 py-2 rounded-xl border-2 border-amber-300 transition active:scale-95 text-sm sm:text-base">
+                    <span>💡</span>
+                    <span>Pomoć (Savjet)</span>
+                </button>
+                <div id="hint-box" class="hidden mt-3 bg-amber-50 border-2 border-dashed border-amber-300 rounded-2xl p-4 text-amber-900 font-semibold text-sm sm:text-base animate-pop">
+                    <!-- Tekst savjeta -->
+                </div>
+            </div>
+
+            <!-- Ponuđeni odgovori -->
+            <div id="options-container" class="grid grid-cols-1 gap-3 mb-6">
+                <!-- Gumbi s odgovorima se generiraju putem JS -->
+            </div>
+
+            <!-- Povratna informacija (Feedback) -->
+            <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 mb-6 border-2 animate-pop">
+                <div class="flex items-start gap-3">
+                    <span id="feedback-icon" class="text-3xl select-none">🎉</span>
+                    <div>
+                        <h3 id="feedback-title" class="text-lg sm:text-xl font-black mb-1">Točno!</h3>
+                        <p id="feedback-text" class="font-semibold text-sm sm:text-base leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Donja navigacija (Prethodni / Sljedeći / Završi) -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t-2 border-slate-100">
+                <button id="prev-btn" onclick="changeTask(-1)" class="px-5 py-3 rounded-2xl font-extrabold text-slate-600 bg-slate-100 hover:bg-slate-200 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                    ← Prethodni
+                </button>
+                <button id="next-btn" onclick="nextAction()" class="px-6 py-3 rounded-2xl font-extrabold text-white bg-brand-500 hover:bg-brand-600 shadow-md hover:shadow-lg transition active:scale-95">
+                    Sljedeći zadatak →
+                </button>
+            </div>
+        </main>
+
+        <!-- Završni ekran s rezultatom -->
+        <section id="result-screen" class="hidden bg-white rounded-3xl shadow-xl border-4 border-white p-6 sm:p-10 text-center animate-pop">
+            <div id="result-emoji" class="text-7xl sm:text-8xl mb-4 animate-float select-none">
+                🏆
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-black text-brand-700 mb-2">
+                Izazov je završen!
+            </h2>
+            <p id="result-score-text" class="text-xl sm:text-2xl font-extrabold text-slate-700 mb-6">
+                Bravo! Riješio/la si 0/10 zadataka!
+            </p>
+
+            <!-- Značka / Titula -->
+            <div class="inline-block bg-gradient-to-r from-amber-100 via-yellow-100 to-amber-100 border-4 border-amber-300 rounded-3xl px-6 py-5 mb-8 shadow-md">
+                <p class="text-xs sm:text-sm uppercase tracking-widest font-black text-amber-600 mb-1">
+                    Osvojena titula
+                </p>
+                <h3 id="result-badge-title" class="text-2xl sm:text-3xl font-black text-amber-800">
+                    Super detektiv!
+                </h3>
+                <p id="result-badge-desc" class="text-sm sm:text-base font-bold text-amber-700 mt-1">
+                    Odlično se snalaziš u rješavanju problema i tajnim šiframa!
+                </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button onclick="reviewAnswers()" class="px-6 py-3.5 rounded-2xl font-extrabold text-brand-700 bg-brand-100 hover:bg-brand-200 transition">
+                    🔍 Pregledaj odgovore
+                </button>
+                <button onclick="restartQuiz()" class="px-8 py-3.5 rounded-2xl font-extrabold text-white bg-emerald-500 hover:bg-emerald-600 shadow-lg transition active:scale-95">
+                    🔄 Igraj ponovno
+                </button>
+            </div>
+        </section>
+
+        <!-- Podnožje -->
+        <footer class="text-center text-xs sm:text-sm font-bold text-slate-500 pb-4">
+            Izrađeno za nastavu Informatike (4. razred) • Mali detektivi tehnologije
+        </footer>
+    </div>
+
+    <script>
+        // Podaci za svih 10 zadataka
+        const tasks = [
+            {
+                id: 1,
+                title: "Miš ne sluša!",
+                category: "Troubleshooting",
+                catColor: "bg-sky-100 text-sky-700",
+                icon: "🖱️",
+                story: "Sjediš u informatičkoj učionici i pomičeš miš po stolu, ali strelica na ekranu se uopće ne miče! Što ćeš PRVO provjeriti da bi otkrio/la u čemu je problem?",
+                hint: "Razmisli kako miš šalje podatke računalu – ima li žicu ili radi na baterije?",
+                options: [
+                    "Odmah ću ugasiti i ponovno upaliti monitor.",
+                    "Provjerit ću je li kabel miša dobro spojen (ili je li bežični miš upaljen i ima li baterije) te je li podloga prikladna.",
+                    "Počet ću jače lupati mišem po stolu dok ne proradi.",
+                    "Pritisnut ću tipku Space na tipkovnici 10 puta."
+                ],
+                correct: 1,
+                explanation: "Bravo! Prvi korak u troubleshootingu je provjeriti osnovne fizičke stvari: kabel/priključak, prekidač i baterije kod bežičnog miša te radi li senzor na toj podlozi."
+            },
+            {
+                id: 2,
+                title: "Tajna poruka bez slova",
+                category: "Simboli",
+                catColor: "bg-purple-100 text-purple-700",
+                icon: "☀️",
+                story: "Prijatelj ti na papiriću pošalje poruku koja sadrži samo ove simbole: ☀️ + 🚲 + 🏫. Što oboje morate znati da bi ti točno razumio/la poruku?",
+                hint: "Što ako ti misliš da ☀️ znači 'ljeto', a prijatelj misli da znači 'ujutro'?",
+                options: [
+                    "Morate imati isto računalo iste marke.",
+                    "Morate imati zajednički ključ (dogovor) što točno svaki simbol znači.",
+                    "Moraš poruku pročitati s desna na lijevo.",
+                    "Poruku moraš prepisati flomasterom."
+                ],
+                correct: 1,
+                explanation: "Točno! Komunikacija simbolima uspijeva samo ako i pošiljatelj i primatelj znaju isto pravilo (ključ), npr. da ☀️ znači 'kad je sunčano', 🚲 'biciklom' i 🏫 'u školu'."
+            },
+            {
+                id: 3,
+                title: "Pokvarena šifra",
+                category: "Šifre",
+                catColor: "bg-pink-100 text-pink-700",
+                icon: "🔐",
+                story: "Poslao/la si prijatelju riječ 'ŠKOLA' šifriranu pomakom za +1 slovo u abecedi. Prijatelj ti je vratio poruku da je dobio potpunu besmislicu! Gdje je najvjerojatnije nastala greška?",
+                hint: "Može li prijatelj otključati tajnu poruku ako ne zna koliko si slova pomaknuo/la?",
+                options: [
+                    "Prijatelj nije koristio olovku iste boje.",
+                    "Riječ 'ŠKOLA' se ne može šifrirati.",
+                    "Nisi mu rekao/la ključ pomaka (+1) ili niste koristili istu abecedu (npr. s č, ć, ž, š, đ).",
+                    "Trebao/la si poslati poruku u ponoć."
+                ],
+                correct: 2,
+                explanation: "Odlično zapažanje! Kod šifriranja pomakom (Cezarova šifra) ključna stvar je da obje osobe znaju točan broj pomaka i koriste istu abecedu."
+            },
+            {
+                id: 4,
+                title: "Monitor je crn!",
+                category: "Troubleshooting",
+                catColor: "bg-sky-100 text-sky-700",
+                icon: "🖥️",
+                story: "Pritisnuo/la si gumb za paljenje na kućištu računala. Čuje se da računalo zuji i lampica na njemu svijetli, ali na ekranu je potpuni mrak! Što ćeš provjeriti?",
+                hint: "Računalo i monitor su dva različita uređaja – svaki treba struju i gumb za paljenje.",
+                options: [
+                    "Provjerit ću je li monitor uključen u struju, upaljen na svoj gumb i je li kabel između monitora i računala dobro spojen.",
+                    "Zvat ću učiteljicu da kupi novo računalo.",
+                    "Otvorit ću tipkovnicu da pogledam ima li prašine.",
+                    "Čekat ću pola sata da se slika sama pojavi."
+                ],
+                correct: 0,
+                explanation: "Tako je! Budući da računalo radi (zuji i lampica svijetli), problem je najčešće u tome što je monitor ugašen ili njegov kabel za sliku nije dobro spojen."
+            },
+            {
+                id: 5,
+                title: "Robot je zapeo u zidu",
+                category: "Rješavanje problema",
+                catColor: "bg-emerald-100 text-emerald-700",
+                icon: "🤖",
+                story: "Napisao/la si niz naredbi (strelica: gore, gore, desno, dolje) da robot dođe do cilja, ali on cijelo vrijeme udara u zid! Što trebaš napraviti?",
+                hint: "Programeri tu grešku zovu 'bug', a njezino pronalaženje i ispravljanje 'debugging'.",
+                options: [
+                    "Obrisati cijeli zadatak i odustati.",
+                    "Vikati na robota da ide brže.",
+                    "Proći korak po korak kroz svoje upute (strelice), pronaći krivu naredbu i ispraviti je (debugging).",
+                    "Nacrtati novi zid na drugom mjestu."
+                ],
+                correct: 2,
+                explanation: "Bravo, pravi programer! Pronalaženje i ispravljanje pogreške korak po korak naziva se debugging (otklanjanje grešaka)."
+            },
+            {
+                id: 6,
+                title: "Zagonetni QR kod",
+                category: "Simboli",
+                catColor: "bg-purple-100 text-purple-700",
+                icon: "📱",
+                story: "Pokušavaš tabletom skenirati QR kod s radnog listića, ali kamera ga nikako ne uspijeva očitati. Što je najvjerojatniji uzrok problema?",
+                hint: "Kako kamera na tabletu 'vidi' crno-bijele kvadratiće na papiru?",
+                options: [
+                    "Tablet ne voli matematiku.",
+                    "Papir je presavijen/oštećen, u sobi je preslabo svjetlo ili se ruka trese dok držiš tablet.",
+                    "Moraš prvo upaliti Bluetooth.",
+                    "QR kod radi samo utorkom."
+                ],
+                correct: 1,
+                explanation: "Točno! Da bi kamera prepoznala QR kod, papir treba biti ravan, dobro osvijetljen, a ruka mirna na pravoj udaljenosti od koda."
+            },
+            {
+                id: 7,
+                title: "Nema zvuka iz zvučnika",
+                category: "Troubleshooting",
+                catColor: "bg-sky-100 text-sky-700",
+                icon: "🔊",
+                story: "Pokrenuo/la si poučni video za domaću zadaću. Slika ide normalno, ali iz zvučnika se ne čuje baš ništa! Kojim ćeš redom tražiti grešku?",
+                hint: "Uvijek prvo provjeri najjednostavnije postavke na ekranu prije nego što počneš dirati kabele.",
+                options: [
+                    "Odmah ću iskopčati računalo iz struje.",
+                    "Prvo ću provjeriti nije li zvuk utišan na samom videu ili u sustavu, a zatim jesu li zvučnici upaljeni i dobro spojeni.",
+                    "Otvorit ću novi prozor u pregledniku i pokrenuti igricu.",
+                    "Pojačat ću svjetlinu ekrana na maksimum."
+                ],
+                correct: 1,
+                explanation: "Odličan redoslijed! Vrlo često je zvuk samo slučajno utišan (ikona prekriženog zvučnika) na videu ili na računalu. Ako nije to, provjeravaju se kabeli i prekidač na zvučnicima."
+            },
+            {
+                id: 8,
+                title: "Dva različita značenja istog znaka",
+                category: "Simboli",
+                catColor: "bg-purple-100 text-purple-700",
+                icon: "⭐",
+                story: "Na ploči je nacrtan simbol zvijezde ⭐. Jedan učenik kaže da to znači 'ocjena odličan (5)', a drugi da znači 'dodaj stranicu u favorite'. Kako riješiti ovu zabunu?",
+                hint: "Značenje istog simbola može se mijenjati ovisno o tome gdje se koristi.",
+                options: [
+                    "Zabraniti crtanje zvijezda u školi.",
+                    "Posvađati se tko je u pravu.",
+                    "Dogovoriti se u kojem kontekstu (okruženju) koristimo simbol i jasno objasniti što u tom zadatku znači.",
+                    "Umjesto zvijezde nacrtati kvadrat."
+                ],
+                correct: 2,
+                explanation: "Sjajno! Isti simbol može značiti različite stvari u bilježnici i na internetu. Zato je važno znati kontekst i unaprijed se dogovoriti."
+            },
+            {
+                id: 9,
+                title: "Tipkovnica piše kriva slova",
+                category: "Troubleshooting",
+                catColor: "bg-sky-100 text-sky-700",
+                icon: "⌨️",
+                story: "Pišeš zadaću u Wordu. Kad pritisneš tipku 'Z', na ekranu se napiše 'Y'! A kad želiš napisati 'Š' ili 'Č', pojave se neki čudni znakovi. Zašto se to događa?",
+                hint: "Pogledaj dolje desno na traku zadataka – piše li tamo HRV ili ENG?",
+                options: [
+                    "Tipkovnica se pokvarila i tipke su se zamijenile same od sebe.",
+                    "Postavljen je pogrešan jezik tipkovnice (npr. engleski umjesto hrvatskog).",
+                    "Računalo ima previše slika u memoriji.",
+                    "Prejako pritišćeš tipke dok pišeš."
+                ],
+                correct: 1,
+                explanation: "Bravo! Engleska tipkovnica ima zamijenjena slova Y i Z te nema hrvatska slova (č, ć, ž, š, đ). Jezik možeš vratiti klikom na 'ENG' -> 'HRV' u kutu ekrana."
+            },
+            {
+                id: 10,
+                title: "Veliki problem na male dijelove",
+                category: "Rješavanje problema",
+                catColor: "bg-emerald-100 text-emerald-700",
+                icon: "🧩",
+                story: "Dobio/la si zadatak izraditi cijelu digitalnu čestitku s tekstom, slikama i tajnom šifrom na kraju. Zadatak ti se čini jako velik i težak! Koji je najbolji pristup?",
+                hint: "Kako se slaže velika puzzla? Dio po dio!",
+                options: [
+                    "Pokušati napraviti sve odjednom i žuriti da bude brzo gotovo.",
+                    "Odustati jer ima previše posla.",
+                    "Podijeliti veliki problem na manje, lakše korake (1. napiši tekst, 2. dodaj slike, 3. smisli šifru) i rješavati ih jedan po jedan.",
+                    "Prepisati čestitku od prijatelja bez razumijevanja."
+                ],
+                correct: 2,
+                explanation: "Čestitamo! Dijeljenje velikog problema na manje korake (dekompozicija) jedna je od najvažnijih vještina u informatici i svakodnevnom životu!"
+            }
+        ];
+
+        // Stanje aplikacije
+        let currentIndex = 0;
+        let userAnswers = new Array(tasks.length).fill(null); // null ili indeks odabranog odgovora
+        let score = 0;
+
+        // DOM elementi
+        const quizCard = document.getElementById('quiz-card');
+        const resultScreen = document.getElementById('result-screen');
+        const progressContainer = document.getElementById('progress-container');
+        const taskNav = document.getElementById('task-nav');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const headerScore = document.getElementById('header-score');
+        const mobileScore = document.getElementById('mobile-score');
+
+        const taskCategory = document.getElementById('task-category');
+        const taskNumber = document.getElementById('task-number');
+        const taskIcon = document.getElementById('task-icon');
+        const taskTitle = document.getElementById('task-title');
+        const taskStory = document.getElementById('task-story');
+        const hintBox = document.getElementById('hint-box');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        // Inicijalizacija aplikacije
+        function init() {
+            renderNav();
+            loadTask(0);
+            updateProgress();
+        }
+
+        // Generiranje navigacijskih gumba (1 do 10)
+        function renderNav() {
+            taskNav.innerHTML = '';
+            tasks.forEach((task, idx) => {
+                const btn = document.createElement('button');
+                btn.textContent = idx + 1;
+                btn.onclick = () => {
+                    resultScreen.classList.add('hidden');
+                    quizCard.classList.remove('hidden');
+                    progressContainer.classList.remove('hidden');
+                    loadTask(idx);
+                };
+
+                let classes = "w-9 h-9 sm:w-10 sm:h-10 rounded-xl font-black text-sm flex-shrink-0 transition border-2 ";
+                const ans = userAnswers[idx];
+
+                if (idx === currentIndex) {
+                    classes += "ring-2 ring-brand-500 ring-offset-2 scale-105 ";
+                }
+
+                if (ans === null) {
+                    classes += idx === currentIndex 
+                        ? "bg-brand-500 text-white border-brand-600" 
+                        : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200";
+                } else if (ans === task.correct) {
+                    classes += "bg-emerald-500 text-white border-emerald-600";
+                } else {
+                    classes += "bg-rose-500 text-white border-rose-600";
+                }
+
+                btn.className = classes;
+                taskNav.appendChild(btn);
+            });
+        }
+
+        // Učitavanje trenutnog zadatka
+        function loadTask(index) {
+            currentIndex = index;
+            const task = tasks[index];
+
+            // Ponovno pokreni pop animaciju na kartici
+            quizCard.classList.remove('animate-pop');
+            void quizCard.offsetWidth; // trigger reflow
+            quizCard.classList.add('animate-pop');
+
+            // Popuni tekstove
+            taskCategory.textContent = task.category;
+            taskCategory.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider ${task.catColor}`;
+            taskNumber.textContent = `Zadatak ${index + 1} od ${tasks.length}`;
+            taskIcon.textContent = task.icon;
+            taskTitle.textContent = task.title;
+            taskStory.textContent = task.story;
+
+            // Sakrij hint
+            hintBox.classList.add('hidden');
+            hintBox.textContent = `💡 Savjet: ${task.hint}`;
+
+            // Generiraj odgovore
+            optionsContainer.innerHTML = '';
+            const answeredIndex = userAnswers[index];
+            const isAnswered = answeredIndex !== null;
+
+            const letters = ['A', 'B', 'C', 'D'];
+
+            task.options.forEach((optText, optIdx) => {
+                const btn = document.createElement('button');
+                btn.disabled = isAnswered;
+                btn.onclick = () => selectAnswer(optIdx);
+
+                let btnClasses = "option-btn w-full text-left p-4 rounded-2xl border-2 font-bold text-sm sm:text-base flex items-center gap-3 ";
+
+                if (!isAnswered) {
+                    btnClasses += "bg-white border-slate-200 text-slate-700 hover:border-brand-400 hover:bg-sky-50 cursor-pointer";
+                } else {
+                    if (optIdx === task.correct) {
+                        btnClasses += "bg-emerald-50 border-emerald-500 text-emerald-900 shadow-sm";
+                    } else if (optIdx === answeredIndex && optIdx !== task.correct) {
+                        btnClasses += "bg-rose-50 border-rose-500 text-rose-900";
+                    } else {
+                        btnClasses += "bg-slate-50 border-slate-200 text-slate-400 opacity-70";
+                    }
+                }
+
+                btn.className = btnClasses;
+
+                const badgeColor = !isAnswered
+                    ? "bg-slate-100 text-slate-600"
+                    : optIdx === task.correct
+                        ? "bg-emerald-500 text-white"
+                        : optIdx === answeredIndex
+                            ? "bg-rose-500 text-white"
+                            : "bg-slate-200 text-slate-500";
+
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center font-black flex-shrink-0 ${badgeColor}">
+                        ${letters[optIdx]}
+                    </span>
+                    <span class="flex-1">${optText}</span>
+                    ${isAnswered && optIdx === task.correct ? '<span class="text-xl">✅</span>' : ''}
+                    ${isAnswered && optIdx === answeredIndex && optIdx !== task.correct ? '<span class="text-xl">❌</span>' : ''}
+                `;
+
+                optionsContainer.appendChild(btn);
+            });
+
+            // Prikaži/sakrij povratnu informaciju ako je već odgovoreno
+            if (isAnswered) {
+                showFeedback(answeredIndex === task.correct, task.explanation);
+            } else {
+                feedbackBox.classList.add('hidden');
+            }
+
+            // Gumbi za navigaciju
+            prevBtn.disabled = index === 0;
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+
+            if (index === tasks.length - 1) {
+                nextBtn.textContent = answeredCount === tasks.length ? "Vidi rezultat! 🏆" : "Završi izazov →";
+                nextBtn.className = "px-6 py-3 rounded-2xl font-extrabold text-white bg-emerald-500 hover:bg-emerald-600 shadow-md hover:shadow-lg transition active:scale-95";
+            } else {
+                nextBtn.textContent = "Sljedeći zadatak →";
+                nextBtn.className = "px-6 py-3 rounded-2xl font-extrabold text-white bg-brand-500 hover:bg-brand-600 shadow-md hover:shadow-lg transition active:scale-95";
+            }
+
+            renderNav();
+        }
+
+        // Otkrivanje/skrivanje savjeta
+        function toggleHint() {
+            hintBox.classList.toggle('hidden');
+        }
+
+        // Odabir odgovora
+        function selectAnswer(optIdx) {
+            if (userAnswers[currentIndex] !== null) return; // već odgovoreno
+
+            userAnswers[currentIndex] = optIdx;
+            const isCorrect = optIdx === tasks[currentIndex].correct;
+            if (isCorrect) {
+                score++;
+            }
+
+            updateProgress();
+            loadTask(currentIndex);
+        }
+
+        // Prikaz objašnjenja (feedback)
+        function showFeedback(isCorrect, explanation) {
+            feedbackBox.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackBox.className = "rounded-2xl p-4 sm:p-5 mb-6 border-2 bg-emerald-50 border-emerald-300 text-emerald-900 animate-pop";
+                feedbackIcon.textContent = "🎉";
+                feedbackTitle.textContent = "Točno! Bravo!";
+            } else {
+                feedbackBox.className = "rounded-2xl p-4 sm:p-5 mb-6 border-2 bg-rose-50 border-rose-300 text-rose-900 animate-pop";
+                feedbackIcon.textContent = "🧐";
+                feedbackTitle.textContent = "Ups, nije baš tako!";
+            }
+            feedbackText.textContent = explanation;
+        }
+
+        // Ažuriranje trake napretka i bodova
+        function updateProgress() {
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            const percentage = (answeredCount / tasks.length) * 100;
+
+            progressBar.style.width = `${percentage}%`;
+            progressText.textContent = `Napredak: ${answeredCount} / ${tasks.length} riješenih zadataka`;
+            headerScore.textContent = `${score} / ${tasks.length}`;
+            mobileScore.textContent = `⭐ ${score} / ${tasks.length}`;
+        }
+
+        // Navigacija naprijed/nazad
+        function changeTask(delta) {
+            const newIndex = currentIndex + delta;
+            if (newIndex >= 0 && newIndex < tasks.length) {
+                loadTask(newIndex);
+            }
+        }
+
+        // Akcija za gumb "Sljedeći" / "Vidi rezultat"
+        function nextAction() {
+            if (currentIndex < tasks.length - 1) {
+                loadTask(currentIndex + 1);
+            } else {
+                // Provjeri jesu li svi zadaci riješeni
+                const firstUnanswered = userAnswers.findIndex(a => a === null);
+                if (firstUnanswered !== -1) {
+                    loadTask(firstUnanswered);
+                } else {
+                    showResults();
+                }
+            }
+        }
+
+        // Prikaz završnog ekrana
+        function showResults() {
+            quizCard.classList.add('hidden');
+            progressContainer.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            document.getElementById('result-score-text').textContent = `Bravo! Riješio/la si ${score}/${tasks.length} zadataka točno!`;
+
+            const emojiEl = document.getElementById('result-emoji');
+            const badgeTitle = document.getElementById('result-badge-title');
+            const badgeDesc = document.getElementById('result-badge-desc');
+
+            if (score === 10) {
+                emojiEl.textContent = "👑";
+                badgeTitle.textContent = "Majstor rješavanja problema!";
+                badgeDesc.textContent = "Savršeno! Nema tog kvara ni tajne šifre koju ti ne možeš riješiti!";
+            } else if (score >= 8) {
+                emojiEl.textContent = "🏆";
+                badgeTitle.textContent = "Super detektiv tehnologije!";
+                badgeDesc.textContent = "Odlično ti ide! Vrlo sigurno prepoznaješ greške i razumiješ simbole.";
+            } else if (score >= 5) {
+                emojiEl.textContent = "🕵️‍♂️";
+                badgeTitle.textContent = "Mladi istraživač!";
+                badgeDesc.textContent = "Jako dobar rezultat! Uz još malo vježbe postat ćeš pravi majstor.";
+            } else {
+                emojiEl.textContent = "🌱";
+                badgeTitle.textContent = "Detektiv u treningu!";
+                badgeDesc.textContent = "Super početak! Svaka greška je prilika za učenje. Pokušaj ponovno!";
+            }
+        }
+
+        // Povratak na pregled odgovora
+        function reviewAnswers() {
+            resultScreen.classList.add('hidden');
+            quizCard.classList.remove('hidden');
+            progressContainer.classList.remove('hidden');
+            loadTask(0);
+        }
+
+        // Ponovno pokretanje kviza
+        function restartQuiz() {
+            currentIndex = 0;
+            userAnswers = new Array(tasks.length).fill(null);
+            score = 0;
+
+            resultScreen.classList.add('hidden');
+            quizCard.classList.remove('hidden');
+            progressContainer.classList.remove('hidden');
+
+            updateProgress();
+            loadTask(0);
+        }
+
+        // Pokreni aplikaciju kad se stranica učita
+        window.onload = init;
+    </script>
+</body>
+</html>
